@@ -1,6 +1,6 @@
 # prompts
 
-Every prompt an agent runs, in one place (D-066, Proposed). Each prompt starts with
+Every prompt an agent runs, in one place (D-066). Each prompt starts with
 **Serves / Inputs / Outputs / Gate**. `tools/docs/check_docs.py` checks that header.
 
 | Prompt | Serves | Gate |

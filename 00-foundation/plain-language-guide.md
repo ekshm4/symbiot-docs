@@ -51,7 +51,7 @@ Technical detail goes **below**, in the details view — never removed.
 
 | Label | Color token | Use when | Tone |
 |-------|-------------|----------|------|
-| `FYI` | `--ok` (teal) | informational, nothing to do | calm |
+| `FYI` | `--info` (blue, D-070) | informational, nothing to do | calm |
 | `WATCH` | `--warn` (amber) | unusual, keep an eye on it | neutral |
 | `ACT NOW` | `--hot` (pink) | needs a decision now | direct, never panicky |
 

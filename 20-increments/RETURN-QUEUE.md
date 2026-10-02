@@ -1,6 +1,6 @@
 # Return queue
 
-**Status:** Proposed · ranked · re-ranked after every increment from charter-user evidence (`prompts/planning/pull-next-increment.md`).
+**Status:** Accepted (D-064, D-065) · ranked · re-ranked after every increment from charter-user evidence (`prompts/planning/pull-next-increment.md`).
 
 Everything here is part of the product (D-064). Nothing was deleted. A group comes back when its trigger is met, not when it is next in a list. When a group is pulled, its specs are refreshed first (`prompts/planning/spec-refresh.md`), then it becomes an increment with the same frontend → backend → agent → integration order.
 

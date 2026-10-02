@@ -1,6 +1,6 @@
 # Ops Agent
 
-**Status:** Draft v0 · 2026-10-01 · decision **D-058** (Proposed)
+**Status:** Draft v0 · 2026-10-01 · decision **D-058** (Accepted 2026-10-02)
 
 The **Ops Agent** is a set of automated tasks that keep the project moving
 while Ek is studying, working or asleep. It works **on the project**: the

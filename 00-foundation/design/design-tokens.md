@@ -1,15 +1,14 @@
 # Design Tokens
 
-**Version:** 1.0.0 · Source: the standalone prototype, with type sizes raised
+**Version:** 1.1.0 · Source: the standalone prototype, with type sizes raised
 for readability (D-033, proposed). All App UI uses these tokens — no raw
 colors or sizes in components.
 
-> **Proposed role change (D-070), applied in design v2:** teal `--ok` becomes the
-> brand and primary color; pink `--hot` is used only for ACT NOW, flagged,
-> failing and destructive; blue `#4C8DFF` is added for FYI. Text on filled
-> buttons is dark (`--bg`) in the dark theme. Light-theme accents: teal `#0B7A71`,
-> pink `#C8104F`, amber `#9A5B0B`, blue `#1D4ED8`. The values below change to
-> 1.1.0 once D-070 is accepted.
+> **1.1.0 (D-070, Accepted 2026-10-02):** color roles. Teal `--ok` is the
+> brand and every primary or fix action. Pink `--hot` is only for ACT NOW,
+> flagged, failing and destructive. Amber `--warn` is caution and anything
+> leaving the machine. Blue `--info` is FYI. Text on filled buttons is dark
+> (`--bg`) in the dark theme; the light theme uses darker accent variants (§2).
 
 ## 1. Color — dark (default)
 
@@ -23,13 +22,16 @@ colors or sizes in components.
 | `--dim` | `rgba(237,234,227,.30)` | tertiary text, hints |
 | `--ln` | `rgba(255,255,255,.12)` | borders, dividers |
 | `--ln-soft` | `rgba(255,255,255,.09)` | subtle dividers |
-| `--hot` | `#F5256F` | brand accent, `ACT NOW`, anomaly, primary action |
+| `--hot` | `#F5256F` | `ACT NOW`, flagged, failing, destructive only |
 | `--hot-hover` | `#FF6398` | hover |
 | `--hot-bg` | `rgba(245,37,111,.12)` | hot badge background |
-| `--ok` | `#17A398` | `FYI`, normal, connected, success |
+| `--ok` | `#17A398` | brand, primary and fix actions, normal, connected, success |
 | `--ok-bg` | `rgba(23,163,152,.14)` | |
 | `--warn` | `#D98E2B` | `WATCH`, suspicious, paused |
 | `--warn-bg` | `rgba(217,142,43,.14)` | |
+| `--info` | `#4C8DFF` | `FYI` |
+| `--info-bg` | `rgba(76,141,255,.14)` | FYI badge background |
+| `--on-accent` | `var(--bg)` | text on filled accent buttons (dark theme) |
 | `--neutral-bg` | `rgba(128,128,128,.14)` | exclude / unknown |
 | `--glow-hot` | `0 0 26px rgba(245,37,111,.28)` | selected/active hot elements |
 | `--glow-ok` | `0 0 26px rgba(23,163,152,.4)` | selected ok elements |
@@ -46,15 +48,21 @@ colors or sizes in components.
 | `--dim` | `rgba(23,19,14,.38)` |
 | `--ln` | `rgba(23,19,14,.12)` |
 
-Accent tokens (`--hot`, `--ok`, `--warn`) are the same in both themes.
+| `--ok` | `#0B7A71` |
+| `--hot` | `#C8104F` |
+| `--warn` | `#9A5B0B` |
+| `--info` | `#1D4ED8` |
+
+The light theme uses these darker accent variants (D-070).
 
 ## 3. Semantic mapping
 
 | Meaning | Token |
 |---------|-------|
-| Risk `ACT NOW` / label `anomaly` / destructive | `--hot` |
+| Risk `ACT NOW` / label `anomaly` / flagged / failing / destructive | `--hot` |
 | Risk `WATCH` / label `suspicious` / paused | `--warn` |
-| Risk `FYI` / label `normal` / healthy / capturing-ok | `--ok` |
+| Risk `FYI` | `--info` |
+| Brand, primary and fix actions / label `normal` / healthy / capturing-ok | `--ok` |
 | Label `exclude` / disabled | `--neutral-bg` + `--dim` |
 | Capture `CAPTURING` indicator | `--hot` pulsing (prototype) |
 | Local-only / private badge | `--ok` |

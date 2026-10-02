@@ -1,6 +1,6 @@
 # Demo Build
 
-**Status:** Draft v0 · 2026-10-01 · decision **D-057** (Proposed)
+**Status:** Draft v0 · 2026-10-01 · decision **D-057** (Accepted 2026-10-02)
 
 This file says exactly which demos exist, how each is built, and what is
 real and what is staged. The landing page, the launch video, the
@@ -87,7 +87,7 @@ The same beats in L0 (clicked by Ek), L1 (recorded) and L2 (live).
 | 45–55 s | Block → plan view (what changes, how to undo) → Confirm | "Nothing happens until I say yes, and I can undo it." | `04-action-confirm-ui/plan-view`, `confirm-dialogs`, `03-agent/08-response-modules/response` |
 | 55–60 s | Audit entry; arc turns grey; badge still "nothing leaves" | "Logged. Done. Still private." | `04-action-confirm-ui/audit-viewer`, `03-agent/04-action-executor/audit-log` |
 
-**Risk:** the hop chain depends on **D-045 (Proposed)** and spike **S11**.
+**Risk:** the hop chain depends on **D-045** (accepted; the privacy review is still open) and spike **S11**.
 If either isn't settled, cut the hop chain from the 20–35 s beat. The
 script still works without it.
 

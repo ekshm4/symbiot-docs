@@ -2,7 +2,7 @@
 
 How to give one section to a build agent, and what the build agent must do.
 
-> **Build by increments (D-063, Proposed).** A build agent now gets **one
+> **Build by increments (D-063, Accepted 2026-10-02).** A build agent now gets **one
 > section's part of the active increment**: the specs, or numbered
 > behaviors, that `20-increments/<active>/INCREMENT.md` pulls for that
 > section. It doesn't get the whole section. Use the kickoff in

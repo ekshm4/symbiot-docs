@@ -1,7 +1,7 @@
 # 20-increments
 
 **How Symbiot gets built: in increments, not all at once** (D-063, D-064
-and D-065, all Proposed).
+and D-065, all Accepted 2026-10-02).
 
 The 152 specs in `01-frontend`, `02-backend`, `03-agent` and
 `99-integration` are a **library**. An increment pulls specs, or numbered

@@ -4,7 +4,7 @@ Every spec, contract and line of code must respect these. If a spec
 conflicts with a principle, the principle wins and the spec goes back to the
 planning agent.
 
-## When principles conflict (priority order, D-059, Proposed)
+## When principles conflict (priority order, D-059, Accepted 2026-10-02)
 
 Principles only help with choices if they are ranked (Cagan, *Inspired*,
 ch. 13).

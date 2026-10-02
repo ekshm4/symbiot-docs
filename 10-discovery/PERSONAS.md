@@ -1,7 +1,7 @@
 # Personas
 
 **Status:** Draft v0, made of hypotheses · 2026-10-01 · decision **D-062**
-(Proposed).
+(Accepted 2026-10-02).
 
 A persona is a made-up but believable person who stands for a group of real
 users. It helps us make choices, especially about **who v1 is not for**

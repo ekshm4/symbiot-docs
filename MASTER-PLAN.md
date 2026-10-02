@@ -1,6 +1,6 @@
 # Symbiot Master Plan
 
-**Status:** Proposed · 2026-10-01 · owner: Ek · **Pass A done** (see
+**Status:** Accepted · 2026-10-02 · owner: Ek · **Pass A done** (see
 `00-foundation/CHANGES-passA.md`)
 **What this is:** the single plan that guided how this repo, its starting
 documents and its prompts were regenerated. The decisions it proposes are
@@ -26,7 +26,7 @@ D-063 to D-066 in `00-foundation/decisions-log.md`.
 
 ## 2. Decisions this plan proposes
 
-Pass A wrote these into `00-foundation/decisions-log.md` as D-063 to D-066 (all Proposed). D-063 also makes **frontend → backend → agent** the build order inside every increment.
+Pass A wrote these into `00-foundation/decisions-log.md` as D-063 to D-066 (all Accepted 2026-10-02). D-063 also makes **frontend → backend → agent** the build order inside every increment.
 
 | # | Proposal | Changes |
 |---|----------|---------|

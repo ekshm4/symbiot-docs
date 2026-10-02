@@ -1,6 +1,6 @@
 # Build Plan
 
-**Status:** Proposed (D-063, D-064, D-065) · 2026-10-01
+**Status:** Accepted (D-063, D-064, D-065) · 2026-10-02
 
 This is the rulebook for building. **What** to build is in `20-increments/`.
 **Why** this approach was chosen is in `MASTER-PLAN.md`.

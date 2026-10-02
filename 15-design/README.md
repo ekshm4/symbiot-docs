@@ -1,7 +1,7 @@
 # 15-design
 
 **Where the Claude Design files live, and how a new design version flows into
-the specs and the build** (D-069, Proposed).
+the specs and the build** (D-069).
 
 The visual design is made in **Claude Design**, in the Symbiot Desktop
 project, which edits the same file in place (v2 now). This folder keeps a copy
