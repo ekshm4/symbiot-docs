@@ -2,7 +2,7 @@
 
 A section cannot be handed to a build agent while it relies on a Proposed decision (`00-foundation/definition-of-ready.md`). Accept, amend or reject each one below in `00-foundation/decisions-log.md`.
 
-**6 Proposed decisions.** New ones from the rebuild are marked.
+**7 Proposed decisions.** New ones from the rebuild are marked.
 
 | Decision | Title | Blocks (sections and specs that rely on it) |
 |---|---|---|
@@ -12,6 +12,7 @@ A section cannot be handed to a build agent while it relies on a Proposed decisi
 | D-074 | What the default event retention actually promises | — |
 | D-075 | Blocking a program, not only an address | — |
 | D-076 | What a blocked connection looks like to the application | — |
+| D-077 | Drop `routes.method = icmp`; route probing is UDP only | — |
 
 ## Settled in the rebuild
 

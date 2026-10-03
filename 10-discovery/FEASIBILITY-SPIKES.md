@@ -3,7 +3,7 @@
 **Status:** Draft v0 · 2026-10-01, results added 2026-10-03 · these are the
 only build work allowed before the scope freeze (D-061).
 
-**8 of 12 run** (§3): S1, S3, S4, S10 and S12 pass; S2, S5 and S6 are partial. That
+**9 of 12 run** (§3): S1, S3, S4, S10, S11 and S12 pass; S2, S5 and S6 are partial. That
 covers F1–F3 + F10, the feasibility quarter of the validation gate
 (`10-discovery/VALIDATION-PLAN.md` §4), **and S5 and S6, which the F1–F12 pass
 mark in §1 of that file additionally wants to "pass or have a written fix".**
@@ -66,8 +66,8 @@ One row per spike when its time box ends. Raw numbers are copied verbatim
 from each spike branch into `10-discovery/results/spikes/`; the spike branch
 in the code repo is the source, those copies are not edited here.
 
-Eight spikes have run (2026-10-03). **Each row is graded against its own pass
-mark in §2, not against "it worked."** Five pass, three are partial.
+Nine spikes have run (2026-10-03). **Each row is graded against its own pass
+mark in §2, not against "it worked."** Six pass, three are partial.
 
 | # | Date | Result (pass / fail / partial) | Key numbers | Scope consequence | Decision touched |
 |---|------|-------------------------------|-------------|-------------------|------------------|
@@ -81,7 +81,7 @@ mark in §2, not against "it worked."** Five pass, three are partial.
 | S7 | | | | | D-028 |
 | S8 | | | | | D-013, D-022 |
 | S9 | | | | | — |
-| S11 | | | | | D-045 |
+| S11 | 2026-10-03 | **pass** — 6 of 6 checks on both kernels | **Route probing needs no capability at all**: with every capability dropped from the bounding set, UDP + `IP_RECVERR` traced **20 of 20** destinations, identically to root. Raw sockets correctly refused (`EPERM`). p95 **0.30 s** (6.1) / **0.61 s** (5.15) against a 10 s mark. Rate limit enforced (20 probes at 60/min took 19.3 s); **100 of 100 audit entries valid** with the `symbiot_self` label. | **Closes the `CAP_NET_RAW` gap S1 left open** — for the default `udp` method the keep-set needs nothing added (§3.1 item 38). But `routes.method = icmp` is **not portable** → **D-077**. And the pass mark measures the probe, not the wait: at the default 6 probes/min a destination waits **10 s** for its slot, and 300 destinations take **50 minutes** (items 39–40). D-045's privacy review is untouched. | D-045, **D-077** |
 | S12 | 2026-10-03 | **pass** — 7 of 7 checks on both kernels, plus **five recorded limits** | **Root cannot silently remove the probes**: `bpftool link detach` on each of the four perf_event links returns **"Operation not supported"**, and disabling the tracefs event does nothing (aya attaches via `perf_event_open`). Config edits and binary replacement emit `self_tamper` within 2 s; `kill -9` leaves no clean marker so the next start is tagged `unclean_stop`. | Blinding Symbiot means **stopping** it, and that is recorded — a defensible promise for the trust docs (§4.4). But five limits must be *stated*: root can destroy the local evidence; **behavior 2 is not implementable as written** (ptrace stops the target, so a check inside it never runs — §3.1 item 33); behavior 1 cannot name the actor by polling; **SIGSTOP blinds it for a window no behavior covers** (item 35); and ETXTBSY, not Symbiot, blocks in-place binary patching. | — |
 
 Raw numbers:
@@ -94,6 +94,7 @@ Raw numbers:
 - `10-discovery/results/spikes/S5-app-render.md` — code at `spikes/S5` 8c9f781
 - `10-discovery/results/spikes/S4-blocking.md` — code at `spikes/S4` 124f606
 - `10-discovery/results/spikes/S12-self-tamper.md` — code at `spikes/S12` fca34f0
+- `10-discovery/results/spikes/S11-route-probing.md` — code at `spikes/S11` 0f10ab1
 
 ### 3.1 Spec changes these spikes owe
 
@@ -321,12 +322,51 @@ their increment is pulled. Nothing below is a spec rewrite made on the side.
     closes it, and it is worth doing because that claim is what the trust
     statement leans on.
 
-### 3.2 The gap common to all eight: arm64, and now the disk
+**From S11 — `03-agent/01-runtime/process-and-privileges` and `hop-path-routes`**
+
+38. **Close S1's capability gap, and say why UDP is the default.** S1 left
+    "route probes need `CAP_NET_RAW`, which the keep-set does not contain" as a
+    real gap. Measured, **it does not** for `routes.method = udp`: a UDP socket
+    with `IP_RECVERR` traced every destination with all capabilities dropped. Add
+    a line to the keep-set note stating that, and stating that it is *why* UDP is
+    the default — otherwise someone reimplements it with `SOCK_RAW` and quietly
+    puts `CAP_NET_RAW` back in the keep-set.
+39. **The 10 s pass mark measures the probe, not the wait.** The probe takes
+    0.3–0.6 s, but `routes.max_probes_per_min` defaults to **6** — one every 10
+    seconds — so a destination's real latency sits **exactly at** the mark. At
+    that rate the 300 destinations in the `destinations_mix` fixture take **50
+    minutes** to map. This is correct, unobtrusive behaviour, but nothing says
+    it: `globe-panels` needs a distinct "route not measured yet" state (different
+    from behaviour 4's `*`, which means measured-but-silent), the plain-language
+    layer should say hop chains fill in gradually, and the H4 tasks should check
+    whether a half-filled Globe reads as broken. It also settles the row's own
+    fallback: **a hop chain cannot be in a 60-second demo** at the default rate —
+    six destinations at most — so the demo shows the `route_hops` fixture or
+    drops the chain.
+40. **Budget the timeout, not the hop count.** Per-destination worst case is
+    `silent_hops × probe_timeout`, measured: 8 silent hops → 0.303 s, 12 → 0.606
+    s. `hop-path-routes` has **no timeout key**; add `routes.probe_timeout_ms`
+    and state the worst case as `max_ttl × timeout`. At 30 hops and a 1 s timeout
+    that is **30 s, which exceeds the pass mark**, so one of the two must be
+    bounded deliberately rather than by accident.
+41. **`routes.method = icmp` is not portable** → **D-077**. Debian 12 refuses
+    ICMP datagram sockets to every uid including root (`ping_group_range` is the
+    empty range `1 0`); Ubuntu 22.04 allows them to everyone. The Agent must not
+    change that sysctl.
+42. **S11 answers the engineering question only.** D-045 is Accepted "(the
+    privacy review is still to be done before route probing ships)", and nothing
+    here touched behaviour 1 (default off), behaviour 6 (skip while the Kill
+    Switch is engaged, capture is paused, or on metered connections) or behaviour
+    7 (the human-only switch and the "ROUTE PROBES ON" badge) — which are exactly
+    the behaviours the privacy argument rests on. **The spike passing is not
+    evidence that D-045 is safe to ship.**
+
+### 3.2 The gap common to all nine: arm64, and now the disk
 
 The §1 rules name a Raspberry Pi 4 on aarch64 as real target hardware. **No
 spike has run on it**, because there is none on this machine: S1 has the
 arm64 binary and a run script ready, S2's `< 4%` Pi budget is unmeasured,
-S3, S10, S6, S5, S4 and S12 are x86_64 only, and S5's "30 fps floor on a Pi-class
+S3, S10, S6, S5, S4, S12 and S11 are x86_64 only, and S5's "30 fps floor on a Pi-class
 display" is unmeasured for the same reason. D-015 promises aarch64.
 
 S6 added a second hardware caveat of the same kind: the reference laptop's

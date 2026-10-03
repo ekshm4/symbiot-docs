@@ -736,6 +736,29 @@ promise, so neither is a silent spec edit.
   S4 only had local targets, and the manner may differ over a real path
   (`S4-blocking.md` §4.6). Evidence: `S4-blocking.md` §2.2 and §4.2.
 
+### D-077 — Drop `routes.method = icmp`; route probing is UDP only
+- **Status:** Proposed · 2026-10-03
+- **Decision:** Remove the `icmp` option from `routes.method` in
+  `03-agent/03-event-pipeline/hop-path-routes` for v1. Route probing sends UDP
+  with `IP_RECVERR`, which needs no capability, and the config key either goes or
+  becomes a single-valued placeholder.
+- **Why:** S11 measured the two options as **not equivalent**. On Debian 12
+  `net.ipv4.ping_group_range` is `1 0` — an empty range — so an ICMP datagram
+  socket is refused with `EACCES` to **every uid including root**; `icmp` mode
+  there would need `CAP_NET_RAW` and a raw socket. On Ubuntu 22.04 the range is
+  `0 2147483647` and it works unprivileged. The Agent must not change that
+  sysctl: it is a system-wide security setting and altering it would contradict
+  the modest footprint the trust docs promise. Meanwhile the `udp` default traced
+  20 of 20 destinations with **every capability dropped**, identically to root.
+  So the ICMP option buys nothing that was measured and costs a capability on
+  half the platforms tested.
+- **Consequences:** `hop-path-routes` behaviour 3 and its config table; the
+  capability keep-set in `03-agent/01-runtime/process-and-privileges` behaviour 3
+  stays as it is, which is the point — see `10-discovery/FEASIBILITY-SPIKES.md`
+  §3.1 item 38. If the option is kept instead, that is a keep-set change and
+  needs its own decision. Evidence:
+  `10-discovery/results/spikes/S11-route-probing.md` §2.1 and §4.2.
+
 ## Rejected or deferred
 
 ### D-048 — Central manager, fleet management and clustering
