@@ -96,7 +96,7 @@ Raw numbers:
 - `10-discovery/results/spikes/S1-ebpf-load.md` — code at `spikes/S1` 966a1d6 (reproduced; see its §6)
 - `10-discovery/results/spikes/S2-capture-budget.md` — code at `spikes/S2` 876da9f
 - `10-discovery/results/spikes/S3-attribution.md` — code at `spikes/S3` 015c396
-- `10-discovery/results/spikes/S10-install.md` — code at `spikes/S10` 3913f58
+- `10-discovery/results/spikes/S10-install.md` — code at `spikes/S10` 0054640 (reproduced; see its §6)
 - `10-discovery/results/spikes/S6-sqlcipher.md` — code at `spikes/S6` 72e6615
 - `10-discovery/results/spikes/S5-app-render.md` — code at `spikes/S5` 8c9f781
 - `10-discovery/results/spikes/S4-blocking.md` — code at `spikes/S4` 124f606
@@ -292,8 +292,18 @@ their increment is pulled. Nothing below is a spec rewrite made on the side.
     BPF or verifier messages at all" **was too strong** — Debian 12 prints three
     benign informational BPF lines at boot, and the claim that holds is *no
     verifier rejection or BPF error* (0 on both images). S1's §6 records the
-    correction. **S10 is still unreproduced**, and Fedora 44 was not re-run for
-    S1.
+    correction. **S10 is now reproduced too** (2026-10-03, its §6): every verdict
+    holds — the capability set matches `process-and-privileges` behaviour 3
+    **exactly** (all ten, and notably no `cap_net_raw`), D-071 reproduces word for
+    word, and 7.9 EXPOSED plus the clean purge both reproduce — but its **install
+    figure does not**: 8.9 s recorded against **1.1 s measured**, with the same
+    command and the same definition of protected. Both are far inside the 120 s
+    budget so the verdict is unaffected. The lesson from both re-runs: **the
+    verdicts in these spikes are robust and the timing figures are not**, because
+    the method was not written down precisely enough to repeat. Where a number
+    matters, the spec should say **how it is measured** — the same defect S2, S6
+    and S9 each found in a different budget. Fedora 44 was not re-run for either
+    spike, and S10's 51.5 s Fedora figure has the most room to be wrong.
 
 **From S12 — `03-agent/01-runtime/self-protection` and the trust docs**
 
