@@ -1,7 +1,13 @@
 # Feasibility Spikes
 
-**Status:** Draft v0 · 2026-10-01 · these are the only build work allowed
-before the scope freeze (D-061).
+**Status:** Draft v0 · 2026-10-01, results added 2026-10-03 · these are the
+only build work allowed before the scope freeze (D-061).
+
+**4 of 12 run** (§3): S1, S3 and S10 pass, S2 is partial. That covers
+F1–F3 + F10, the feasibility quarter of the validation gate
+(`10-discovery/VALIDATION-PLAN.md` §4). The F1–F12 pass mark in §1 of that
+file also wants S5 and S6 to pass or have a written fix, so the feasibility
+track is **not finished**.
 
 A spike is a small, time-boxed experiment that answers one question: **can
 we build this, with the time and skills we have?** It's not product code.
@@ -54,23 +60,110 @@ only if S1–S6 come first and S7–S12 are done or deferred by week 8.
 
 ## 3. Results log
 
-Fill in one row per spike when its time box ends. Link the raw numbers
-(CSV, screenshots) under `10-discovery/results/spikes/`.
+One row per spike when its time box ends. Raw numbers are copied verbatim
+from each spike branch into `10-discovery/results/spikes/`; the spike branch
+in the code repo is the source, those copies are not edited here.
+
+Four spikes have run (2026-10-03). **Each row is graded against its own pass
+mark in §2, not against "it worked."** Three pass, one is partial.
 
 | # | Date | Result (pass / fail / partial) | Key numbers | Scope consequence | Decision touched |
 |---|------|-------------------------------|-------------|-------------------|------------------|
-| S1 | | | | | D-015 |
-| S2 | | | | | — |
-| S3 | | | | | — |
+| S1 | 2026-10-03 | **pass** — 4 of 5 platforms, mark is ≥ 4 of 5 | All four probes load, attach and emit on 5.15, 6.1, 6.19 and 7.0. Load+attach 27–92 ms. BTF present and large on every image. **No verifier or BPF message in `dmesg` anywhere**, including 5.15. The premise (verifier limits below 6.12) did not reproduce. | D-015 needs **no change for x86_64**. Its **arm64 promise rests on nothing** and **Arch is claimed but untested**. `CAP_DAC_READ_SEARCH` is the load-bearing capability — see §3.1. | D-015 |
+| S2 | 2026-10-03 | **partial** — laptop pass, Pi not run | Normal (~200 ev/s): **1.02%** of one core (budget 1.5%), p50 121 µs, p99 149 µs (budget 20 ms), RSS **13.7 MB** (budget 40 MB). Flood 50k/s for 10 s: 5.7% of one core, **zero drops**, recovery **652 ms** (budget 5 s). | The budget stands, but it is **not checkable as written**: per-event cost varies **6.6×** with event rate, so the spec must name a reference rate. Four additions in §3.1. The pass mark says "laptop **and** Pi"; the Pi half is unrun, so this row cannot read pass. | — |
+| S3 | 2026-10-03 | **pass** | **166 of 166** connections attributed, **0 wrong** (mark ≥ 99%, no wrong attributions). 100% on all four hard cases: `curl` loop, immediate-exit process, own network namespace, fork-without-exec. Two gaps found and fixed in-spike: `docker run --rm` cgroup resolution **1/5 → 5/5**; processes that exec'd before the agent started **0% → 100%**. | No decision. Attribution must be joined **in the kernel at connect time** — reading `/proc` when the event arrives fails exactly the cases this row exists to test. Four spec additions in §3.1. | — |
+| S10 | 2026-10-03 | **pass for the Agent**; the App package is not started | Clean install → protected in **8.9 s** (Debian 12), **12.9 s** (Ubuntu 22.04), **51.5 s** (Fedora 44) against a 120 s budget, **no prompts**; purge/erase leaves nothing on all three. Runtime capabilities match the documented keep-set exactly. `systemd-analyze` **7.9 EXPOSED**. | Found a would-be shipping bug: `symbiot status` cannot read its own state directory as a normal user → **D-071**. Unit hardening → **D-072**. Three more additions in §3.1. The row names the App `.deb`/AppImage too; that half is unanswered. | D-071, D-072 |
 | S4 | | | | | — |
 | S5 | | | | | D-003 |
 | S6 | | | | | — |
 | S7 | | | | | D-028 |
 | S8 | | | | | D-013, D-022 |
 | S9 | | | | | — |
-| S10 | | | | | — |
 | S11 | | | | | D-045 |
 | S12 | | | | | — |
+
+Raw numbers:
+
+- `10-discovery/results/spikes/S1-ebpf-load.md` — code at `spikes/S1` 5f988ec
+- `10-discovery/results/spikes/S2-capture-budget.md` — code at `spikes/S2` 876da9f
+- `10-discovery/results/spikes/S3-attribution.md` — code at `spikes/S3` 015c396
+- `10-discovery/results/spikes/S10-install.md` — code at `spikes/S10` 3913f58
+
+### 3.1 Spec changes these four spikes owe
+
+**Not applied.** A spec is build-ready only while its increment is active
+(`00-foundation/definition-of-ready.md`) and no increment is, so these are
+recorded here and applied through `prompts/planning/spec-refresh.md` when
+their increment is pulled. Nothing below is a spec rewrite made on the side.
+
+**From S1 — `03-agent/01-runtime/process-and-privileges`**
+
+1. Behavior 3's keep-set **is sufficient** — every probe attaches with no
+   root. What is missing is **why `CAP_DAC_READ_SEARCH` is in it**: a
+   name-based tracepoint attach reads an id file under
+   `/sys/kernel/tracing`, which is `0700 root`. Remove the capability and
+   the process probes break with an error that does not explain itself.
+2. Raw tracepoints (`BPF_PROG_TYPE_RAW_TRACEPOINT`) attach through `bpf()`
+   and never touch tracefs, so they would drop that dependency entirely. An
+   **optimisation to consider** when the capture core is built, not a defect.
+3. The `CAP_NET_RAW` mismatch stands and is unrelated to the above: route
+   probes need it and the keep-set does not contain it. Still open.
+
+**From S2 — `03-agent/02-capture-core`**
+
+4. `SECTION.md` must **name the reference event rate** for "< 1.5% of one
+   core". The same code measures anywhere from 0.2% to over 2% depending on
+   rate; this spike used 200 events/s sustained.
+5. `performance-budget` behavior 5 must **name the instrument**:
+   `kernel.bpf_stats_enabled` plus the process's own `utime+stime`.
+   Wall-clock A/B is unusable per run.
+6. Record that **`p50 < 1 ms` forbids wakeup coalescing.** It, not CPU, is
+   the binding constraint. A future "make capture cheaper" task will reach
+   for `BPF_RB_NO_WAKEUP` and find it blocked; relaxing p50 to ~5 ms buys
+   about 2× CPU, and that is a decision, not an implementation choice.
+7. State that the per-source limit is **approximate (±10%)**: per-CPU
+   buckets of `eps / ncpu` delivered ~4,550/s against a 5,000/s target,
+   because load is not even across CPUs.
+
+**From S3 — `03-agent/02-capture-core`**
+
+8. `ebpf-network` behavior 1 must say **where the process name comes from**:
+   joined in the kernel at connect time, against a cache primed from `/proc`
+   at startup and maintained by exec **and fork**.
+9. **Add fork inheritance explicitly.** Nothing requires it today, and
+   without it every fork-without-exec connection is unattributed — 50 of the
+   connections in this spike, and every forking server in real life.
+10. Rewrite `ebpf-process` behavior 7: the cgroup id is captured with the
+    event and resolved through a cache populated at `cgroup_mkdir`, because
+    the cgroup directory may already be gone. Say what a container id is
+    (64-hex, or a known runtime prefix) so nobody ships a 12-hex heuristic.
+11. Say **when "unknown program" appears**: an unprimed cache after restart,
+    and LRU eviction under heavy process churn. Both are bounded; name them.
+
+**From S10 — `03-agent/13-cli-and-packaging/install-and-service`**
+
+12. Behavior 2 must say the preflight runs in **`preinst`/`%pre`, before any
+    file is unpacked** (the binary does not exist yet), and that
+    `symbiotd --preflight` carries the same check for `symbiot doctor`. Add a
+    test for the abort path.
+13. Behavior 4 must **define removal for rpm and Arch** — dpkg's
+    remove/purge split does not exist there. Either accept that erase deletes
+    data, or keep it and document how a user removes it.
+14. Behavior 3 → **D-072**. Status over the socket → **D-071**.
+
+### 3.2 The gap common to all four: arm64
+
+The §1 rules name a Raspberry Pi 4 on aarch64 as real target hardware. **No
+spike has run on it**, because there is none on this machine: S1 has the
+arm64 binary and a run script ready, S2's `< 4%` Pi budget is unmeasured,
+S3 and S10 are x86_64 only. D-015 promises aarch64.
+
+This needs one of two things, and it is an owner call (**NEEDS EK**): supply
+a Pi 4, or drop aarch64 from D-015 for v1 and record it as a return-queue
+item. It is not something another spike can resolve.
+
+Arch is the same shape of problem one step smaller: D-015 claims it, no
+spike tests it, and the `PKGBUILD` is unwritten.
 
 ## 4. Who builds spikes
 

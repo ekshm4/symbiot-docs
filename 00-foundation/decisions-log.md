@@ -607,6 +607,51 @@ Status values: `Accepted` · `Proposed` · `Superseded by D-xxx` · `Rejected`
   role update once this is accepted; the proposed values are noted in that
   file meanwhile.
 
+## Proposed
+
+These two came out of the S1–S10 feasibility spikes
+(`10-discovery/FEASIBILITY-SPIKES.md` §3). Both change an interface or a
+promise, so neither is a silent spec edit.
+
+### D-071 — `symbiot status` and `doctor` ask the daemon over the socket
+- **Status:** Proposed · 2026-10-03
+- **Decision:** `symbiot status` and `symbiot doctor` get their state by
+  asking `symbiotd` over `/run/symbiot/symbiotd.sock` (`0660 root:symbiot`).
+  Neither reads `/var/lib/symbiot`, which stays `0700 root`.
+- **Why:** S10 measured the state directory at `0700 root`, so every
+  non-root `symbiot status` reports the machine is **not protected** while
+  it is. This would have shipped as a bug. The `symbiot` group exists
+  precisely so a normal user can reach the socket. Relaxing the directory to
+  `0750 root:symbiot` would also work, but it exposes captured event data to
+  every group member — the wrong trade against P1 and P6.
+- **Consequences:** affects
+  `03-agent/13-cli-and-packaging/install-and-service` and the CLI status
+  path; a status tool call must exist on the socket API before the CLI can
+  report anything. Evidence:
+  `10-discovery/results/spikes/S10-install.md` §4.3.
+
+### D-072 — How far to harden the `symbiotd` systemd unit
+- **Status:** Proposed · 2026-10-03
+- **Decision:** Take the eight directives that cost nothing today —
+  `RestrictNamespaces=yes`, `LockPersonality=yes`,
+  `MemoryDenyWriteExecute=yes`, `SystemCallArchitectures=native`,
+  `RestrictSUIDSGID=yes`, `ProtectHostname=yes`, `ProtectClock=yes`,
+  `UMask=0077` — and **do not** take `ProtectKernelTunables`,
+  `ProtectControlGroups`, `ProtectKernelLogs` or `PrivateDevices`, because
+  planned modules need what they block.
+- **Why:** S10 measured the specified unit at `systemd-analyze` 7.9 EXPOSED.
+  The eight above lose no function for what the Agent does and move it to
+  roughly 5. The four withheld ones collide with planned work: nftables and
+  sysctl writes, cgroup v2 socket matching for per-program blocking (S4),
+  the `log-stream` module, and device access. The rest of the exposure is
+  inherent — it runs as root with `CAP_BPF`, `CAP_SYS_ADMIN`, `CAP_KILL` and
+  `CAP_CHOWN` on purpose, and that is the thing to state plainly in the trust
+  docs rather than hide behind a score.
+- **Consequences:** `03-agent/13-cli-and-packaging/install-and-service`
+  behavior 3 gains the eight directives and a line saying why the other four
+  are refused. Evidence:
+  `10-discovery/results/spikes/S10-install.md` §4.4.
+
 ## Rejected or deferred
 
 ### D-048 — Central manager, fleet management and clustering
