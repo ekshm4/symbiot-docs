@@ -3,7 +3,7 @@
 **Status:** Draft v0 · 2026-10-01, results added 2026-10-03 · these are the
 only build work allowed before the scope freeze (D-061).
 
-**9 of 12 run** (§3): S1, S3, S4, S10, S11 and S12 pass; S2, S5 and S6 are partial. That
+**10 of 12 run** (§3): S1, S3, S4, S10, S11 and S12 pass; S2, S5, S6 and S9 are partial. That
 covers F1–F3 + F10, the feasibility quarter of the validation gate
 (`10-discovery/VALIDATION-PLAN.md` §4), **and S5 and S6, which the F1–F12 pass
 mark in §1 of that file additionally wants to "pass or have a written fix".**
@@ -66,8 +66,8 @@ One row per spike when its time box ends. Raw numbers are copied verbatim
 from each spike branch into `10-discovery/results/spikes/`; the spike branch
 in the code repo is the source, those copies are not edited here.
 
-Nine spikes have run (2026-10-03). **Each row is graded against its own pass
-mark in §2, not against "it worked."** Six pass, three are partial.
+Ten spikes have run (2026-10-03). **Each row is graded against its own pass
+mark in §2, not against "it worked."** Six pass, four are partial.
 
 | # | Date | Result (pass / fail / partial) | Key numbers | Scope consequence | Decision touched |
 |---|------|-------------------------------|-------------|-------------------|------------------|
@@ -80,7 +80,7 @@ mark in §2, not against "it worked."** Six pass, three are partial.
 | S6 | 2026-10-03 | **partial** — the question answers yes, the "budget met" clause does not | SQLCipher sustains **4,981 ev/s, 0 drops, p99 21.9 ms** (budget 100 ms) and costs **no disk space**. But as specced, 5,000 ev/s collapses to **613/s with 16.5% shed**; without the ten indexes of `storage-api.md` §4 the same code does **4,798/s, 0 drops**. The default `wal_autocheckpoint` on the commit path costs **p99 439 ms at 200 ev/s**. Storage **1,261 B/event**. Behaviors 1, 2, 3, 8 pass. | **SQLCipher is not the obstacle; the mandated index set is** (14–23× WAL amplification; 44 points of core CPU even with I/O removed). Three budget lines cannot be met by tuning: the pipeline CPU budget vs encryption → **D-073**; the retention default (5 GB = **5.5 h**, not 30 days) → **D-074**; the index set itself is a contract change (§3.1). | D-073, D-074 |
 | S7 | | | | | D-028 |
 | S8 | | | | | D-013, D-022 |
-| S9 | | | | | — |
+| S9 | 2026-10-03 | **partial** — every budget met on the laptop, but the row asks about a **Pi** and there is none | Training 200 trees on 10k events: **3.5 ms** against a 60 s laptop / 4 min Pi budget (95.9 ms even with the subsample removed) — `sample_size = 256` means dataset size barely enters the cost. Scoring p99 **11.62 µs** against **50 µs**: a **4.3× margin**. RSS 5.0 MB of 100 MB. `sysupd_exfil` scores **−0.7309** (needs < −0.50); flagged rate 4.11% against 4.00% contamination. | **Training is a non-issue; scoring on a Pi is the real question** and 4–6× is exactly the Cortex-A72 ratio that flips it. Fixable with a dial the spec has: scoring is linear in trees (~46 ns each) and **detection quality is flat from 25 to 400 trees**, so 50 trees gives a 20× margin for no measurable loss (§3.1 item 43). Also: the training budget is ~5 orders of magnitude loose (item 44), and **`11-ml-engine` defines no feature vector at all** though the budget and the −0.50 criterion both depend on one (item 45). | — |
 | S11 | 2026-10-03 | **pass** — 6 of 6 checks on both kernels | **Route probing needs no capability at all**: with every capability dropped from the bounding set, UDP + `IP_RECVERR` traced **20 of 20** destinations, identically to root. Raw sockets correctly refused (`EPERM`). p95 **0.30 s** (6.1) / **0.61 s** (5.15) against a 10 s mark. Rate limit enforced (20 probes at 60/min took 19.3 s); **100 of 100 audit entries valid** with the `symbiot_self` label. | **Closes the `CAP_NET_RAW` gap S1 left open** — for the default `udp` method the keep-set needs nothing added (§3.1 item 38). But `routes.method = icmp` is **not portable** → **D-077**. And the pass mark measures the probe, not the wait: at the default 6 probes/min a destination waits **10 s** for its slot, and 300 destinations take **50 minutes** (items 39–40). D-045's privacy review is untouched. | D-045, **D-077** |
 | S12 | 2026-10-03 | **pass** — 7 of 7 checks on both kernels, plus **five recorded limits** | **Root cannot silently remove the probes**: `bpftool link detach` on each of the four perf_event links returns **"Operation not supported"**, and disabling the tracefs event does nothing (aya attaches via `perf_event_open`). Config edits and binary replacement emit `self_tamper` within 2 s; `kill -9` leaves no clean marker so the next start is tagged `unclean_stop`. | Blinding Symbiot means **stopping** it, and that is recorded — a defensible promise for the trust docs (§4.4). But five limits must be *stated*: root can destroy the local evidence; **behavior 2 is not implementable as written** (ptrace stops the target, so a check inside it never runs — §3.1 item 33); behavior 1 cannot name the actor by polling; **SIGSTOP blinds it for a window no behavior covers** (item 35); and ETXTBSY, not Symbiot, blocks in-place binary patching. | — |
 
@@ -95,6 +95,7 @@ Raw numbers:
 - `10-discovery/results/spikes/S4-blocking.md` — code at `spikes/S4` 124f606
 - `10-discovery/results/spikes/S12-self-tamper.md` — code at `spikes/S12` c340fbe
 - `10-discovery/results/spikes/S11-route-probing.md` — code at `spikes/S11` 0f10ab1
+- `10-discovery/results/spikes/S9-isolation-forest.md` — code at `spikes/S9` 4743d5e
 
 ### 3.1 Spec changes these spikes owe
 
@@ -363,12 +364,47 @@ their increment is pulled. Nothing below is a spec rewrite made on the side.
     the behaviours the privacy argument rests on. **The spike passing is not
     evidence that D-045 is safe to ship.**
 
-### 3.2 The gap common to all nine: arm64, and now the disk
+**From S9 — `03-agent/11-ml-engine`**
+
+43. **Make tree count the Pi dial, or lower the default, and say at what tree
+    count the 50 µs budget applies.** `model-training` behaviour 1 hard-codes
+    `trees = 200`. Measured, that is the difference between a **4.3×** and a
+    **20×** margin against the only budget that could miss on a Pi, with **no
+    measurable detection cost**: across 25 → 400 trees the `sysupd_exfil` score
+    moves by 0.02 and the flagged rate not at all. Either make `trees`
+    platform-aware (the install preflight from S10 already knows it is Pi-class),
+    or default to 100 (9.4× margin), or state plainly that Pi scoring is
+    unverified. And `anomaly-scoring` behaviour 1's "< 50 µs" must name a tree
+    count — the number is meaningless without one, the same defect S2 found in the
+    capture budget and S6 in the pipeline budget.
+44. **Restate the training budget against the real cost model.** "200 trees on
+    10k events < 60 s" implies cost scaling with dataset size; with
+    `sample_size = 256` it does not — 1,240 events and 10,000 events both cost
+    ~3 ms. A budget ~17,000× looser than reality would not catch a regression
+    that made training 100× slower. Restate it as a function of
+    `trees × sample_size` and note that dataset size affects only the one-time
+    feature extraction.
+45. **`11-ml-engine` must define its feature vector.** Nothing in the section
+    enumerates one — only "the hour feature" and "rarity counters" in passing —
+    yet the 50 µs budget depends on how many there are, the "below −0.50"
+    acceptance criterion depends on what they are (a different set gives
+    `sysupd_exfil` a different score and the criterion becomes untestable), and
+    `ml.features_ref` plus `features.version` are already referenced by
+    `anomaly-scoring` behaviour 1 and `dataset-gate-and-export` behaviour 3. **This
+    is the biggest gap in the section** and it blocks its own acceptance criteria
+    from meaning anything.
+46. **The 50 µs budget is "per eligible event" but only the forest traversal was
+    measured.** Feature extraction — including the 50k-process LRU rarity lookups
+    of `anomaly-scoring` behaviour 4 — is not in the 11.62 µs, so the true
+    per-event cost is higher than any figure in S9, and the 4.3× margin is
+    optimistic. Measuring extraction is the first thing to add.
+
+### 3.2 The gap common to all ten: arm64, and now the disk
 
 The §1 rules name a Raspberry Pi 4 on aarch64 as real target hardware. **No
 spike has run on it**, because there is none on this machine: S1 has the
 arm64 binary and a run script ready, S2's `< 4%` Pi budget is unmeasured,
-S3, S10, S6, S5, S4, S12 and S11 are x86_64 only, and S5's "30 fps floor on a Pi-class
+S3, S10, S6, S5, S4, S12, S11 and S9 are x86_64 only, and S5's "30 fps floor on a Pi-class
 display" is unmeasured for the same reason. D-015 promises aarch64.
 
 S6 added a second hardware caveat of the same kind: the reference laptop's
@@ -376,6 +412,13 @@ disk is a **5400 rpm HDD**, not an SSD, so every I/O figure in S6 is a floor.
 S6 brackets each one with a RAM-backed run so an SSD can be placed between
 the two, and the CPU verdict on the index set holds either way (69.3% → 64.5%).
 The §1 rules also name a 1–2 vCPU VPS, which no spike has used.
+
+**S9 is where this gap stops being a caveat and becomes the answer.** Its one
+at-risk budget — scoring at 4.3× margin — flips to a fail at the 4–6× slowdown a
+Cortex-A72 is commonly measured at, so "can it run on a Pi" is genuinely
+unanswered rather than merely unconfirmed. One cross-compiled binary and a few
+minutes on real hardware settles it, and `spikes/S1/build.sh` already has the
+aarch64 recipe.
 
 S5 adds a third caveat of the same shape, and it is the one most worth closing:
 it measured the right **engine** (WebKitGTK 2.52.6) but not the right **host**,

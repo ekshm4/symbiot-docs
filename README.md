@@ -9,7 +9,7 @@ unusual in one plain sentence, and lets you act safely.
 
 | | |
 |---|---|
-| **Stage** | Discovery (`10-discovery/`). Of its three tracks only feasibility has moved, and it is now **answerable**: **9 of 12 spikes run** — S1, S3, S4, S10, S11, S12 pass; S2, S5, S6 partial with written fixes (`FEASIBILITY-SPIKES.md` §3). Every spike the gate names is done. Charter-user interviews and the L0 prototype have **not started**, and neither has the viability track. |
+| **Stage** | Discovery (`10-discovery/`). Of its three tracks only feasibility has moved, and it is now **answerable**: **10 of 12 spikes run** — S1, S3, S4, S10, S11, S12 pass; S2, S5, S6, S9 partial with written fixes (`FEASIBILITY-SPIKES.md` §3). Every spike the gate names is done. Charter-user interviews and the L0 prototype have **not started**, and neither has the viability track. |
 | **Next gate** | Validation gate (`10-discovery/VALIDATION-PLAN.md` §4, D-061). Feasibility is covered. **The value, usability and viability evidence is all still missing** — no charter users recruited, no prototype round run, no buyer interview — and the §1 pass marks are still **NEEDS EK**, which blocks starting. That, not the spikes, is the critical path. |
 | **Active increment** | none yet. Increment 0 starts after the gate (`20-increments/`) |
 | **v1** | increments 0 → 1 → 2: 68 specs, 421 of 945 behaviors. The rest waits in a ranked return queue. Nothing is deleted. |
@@ -170,7 +170,8 @@ symbiot-docs/
 │   │       ├── S3-attribution.md
 │   │       ├── S4-blocking.md
 │   │       ├── S5-app-render.md
-│   │       └── S6-sqlcipher.md
+│   │       ├── S6-sqlcipher.md
+│   │       └── S9-isolation-forest.md
 │   └── templates/
 │       ├── charter-agreement.md
 │       └── session-notes.md
