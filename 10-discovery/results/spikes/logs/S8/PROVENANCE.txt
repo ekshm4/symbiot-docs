@@ -1,0 +1,4 @@
+Raw measurement logs for spike S8, copied verbatim from the symbiot code repo,
+branch spikes/S8, commit 3d9b499, path spikes/S8/logs/.
+
+The spike branch is the source. Do not edit these here.

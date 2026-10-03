@@ -3,7 +3,7 @@
 **Status:** Draft v0 · 2026-10-01, results added 2026-10-03 · these are the
 only build work allowed before the scope freeze (D-061).
 
-**11 of 12 run** (§3): S1, S3, S4, S7, S10, S11 and S12 pass; S2, S5, S6 and S9 are partial. That
+**12 of 12 run** (§3): S1, S3, S4, S7, S10, S11 and S12 pass; S2, S5, S6, S8 and S9 are partial. That
 covers F1–F3 + F10, the feasibility quarter of the validation gate
 (`10-discovery/VALIDATION-PLAN.md` §4), **and S5 and S6, which the F1–F12 pass
 mark in §1 of that file additionally wants to "pass or have a written fix".**
@@ -66,9 +66,10 @@ One row per spike when its time box ends. Raw numbers are copied verbatim
 from each spike branch into `10-discovery/results/spikes/`; the spike branch
 in the code repo is the source, those copies are not edited here.
 
-Eleven spikes have run (2026-10-03). **Each row is graded against its own pass
-mark in §2, not against "it worked."** Seven pass, four are partial. **Only S8
-remains.**
+**All twelve spikes have run** (2026-10-03). **Each row is graded against its own
+pass mark in §2, not against "it worked."** Seven pass, five are partial. Nothing
+is unrun; what remains unanswered is named in §3.2 and needs hardware or a
+decision, not another spike.
 
 | # | Date | Result (pass / fail / partial) | Key numbers | Scope consequence | Decision touched |
 |---|------|-------------------------------|-------------|-------------------|------------------|
@@ -80,7 +81,7 @@ remains.**
 | S5 | 2026-10-03 | **partial** — frames and transport pass, memory misses | **58.8 fps (a 60 Hz vsync) in every configuration** — 1,000 ev/s, 500 endpoints, ~4,070 live arcs, bundling off, 2,000 endpoints, 90 s continuous. Globe **0.43–1.59 ms** and list **0.03–1.32 ms** of a 16.67 ms frame: **5.0–16.6% of the budget**. Transport over a real Unix socket: ~1,000 ev/s in ~1,700 batches, 0 inject failures. **Memory 357 MB PSS / 571 MB RSS at 1,000 ev/s against < 300 MB**; met only at idle (215 MB) and at S2's 200 ev/s rate (256 MB). | **Nothing threatens D-003** — the engine has ~6× the headroom it needs. But: measured in real WebKitGTK 2.52.6, **not in Tauri** (its `-dev` headers are absent here), so the memory figure must be re-taken under Tauri. Four consequences in §3.1 items 21–26, the first being that `agent-client` must not read the socket on the UI thread — doing so gave **1 frame in 25 s**. | D-003 (unchanged) |
 | S6 | 2026-10-03 | **partial** — the question answers yes, the "budget met" clause does not | SQLCipher sustains **4,981 ev/s, 0 drops, p99 21.9 ms** (budget 100 ms) and costs **no disk space**. But as specced, 5,000 ev/s collapses to **613/s with 16.5% shed**; without the ten indexes of `storage-api.md` §4 the same code does **4,798/s, 0 drops**. The default `wal_autocheckpoint` on the commit path costs **p99 439 ms at 200 ev/s**. Storage **1,261 B/event**. Behaviors 1, 2, 3, 8 pass. | **SQLCipher is not the obstacle; the mandated index set is** (14–23× WAL amplification; 44 points of core CPU even with I/O removed). Three budget lines cannot be met by tuning: the pipeline CPU budget vs encryption → **D-073**; the retention default (5 GB = **5.5 h**, not 30 days) → **D-074**; the index set itself is a contract change (§3.1). | D-073, D-074 |
 | S7 | 2026-10-03 | **pass** — 11 of 11 checks; all three clauses of the mark met | curl gets the origin's body back through an intercepting proxy on **system trust alone**, and the proxy sees the plaintext. **`curl --pinnedpubkey` refuses with exit 90** and a control proves the pin is good. **HTTP/2 survives** — `h2` end to end against an h2 nginx origin. CA installs into the system store *and* an NSS database. **Firefox 153.4esr works through interception** — it completed TLS with the minted leaf and the proxy inspected its request, 0 handshake rejections. Cost **+76 ms/request** (83 vs 7 ms) and **265 ms median to mint a leaf**; **EC P-256 is 28 ms against RSA's 237 ms**. | **Workable for curl and a real browser, and pinned clients fail cleanly** — the behaviour that matters most for trust. (Chrome is still untested.) But **HTTP/3 bypasses the design entirely** (QUIC never sends CONNECT) so D-028 must take a position (§3.1 item 49); **browsers use NSS, not the system store**, so interception manages two stores (item 47); the **ALPN order is a requirement** the obvious implementation gets wrong (item 48); use **EC leaves** (item 50); and **turning it off is wholly unmeasured** (item 51). | D-028 |
-| S8 | | | | | D-013, D-022 |
+| S8 | 2026-10-03 | **partial**, and on the strict reading a **fail** | **Lenient** (both scores ≥ 4 on one alert): met — Llama-3.2-1B, `none` strategy, plainness **5**, correctness **5**, **1,732 ms**. **Strict** (both alerts, same model and strategy): **not met by any model**. The same model scores **5/1** on `ssh_bruteforce`, dropping the 57 failed passwords and the success. Latency is a non-issue: **1.0–4.0 s** against 10 s, CPU-only. Validity by strategy: constrained **4/4**, prompted **2/4**, `none` **4/4**. | **`none` is the only strategy that works, exactly as D-068 predicted** — so it should be where Explain *starts*, not the last resort (§3.1 item 52). **Schema validation cannot detect a worthless answer**: `constrained` was 4/4 valid while emitting `{"what":"it","why":"it","do":"it"}` (item 53 — the most important finding here). **The deterministic template beats both models** at 0 ms (item 54). The 0.5B **invents threats** (item 55). No cloud model, deliberately (item 56). | D-013, D-022, **D-068** |
 | S9 | 2026-10-03 | **partial** — every budget met on the laptop, but the row asks about a **Pi** and there is none | Training 200 trees on 10k events: **3.5 ms** against a 60 s laptop / 4 min Pi budget (95.9 ms even with the subsample removed) — `sample_size = 256` means dataset size barely enters the cost. Scoring p99 **11.62 µs** against **50 µs**: a **4.3× margin**. RSS 5.0 MB of 100 MB. `sysupd_exfil` scores **−0.7309** (needs < −0.50); flagged rate 4.11% against 4.00% contamination. | **Training is a non-issue; scoring on a Pi is the real question** and 4–6× is exactly the Cortex-A72 ratio that flips it. Fixable with a dial the spec has: scoring is linear in trees (~46 ns each) and **detection quality is flat from 25 to 400 trees**, so 50 trees gives a 20× margin for no measurable loss (§3.1 item 43). Also: the training budget is ~5 orders of magnitude loose (item 44), and **`11-ml-engine` defines no feature vector at all** though the budget and the −0.50 criterion both depend on one (item 45). | — |
 | S11 | 2026-10-03 | **pass** — 6 of 6 checks on both kernels | **Route probing needs no capability at all**: with every capability dropped from the bounding set, UDP + `IP_RECVERR` traced **20 of 20** destinations, identically to root. Raw sockets correctly refused (`EPERM`). p95 **0.30 s** (6.1) / **0.61 s** (5.15) against a 10 s mark. Rate limit enforced (20 probes at 60/min took 19.3 s); **100 of 100 audit entries valid** with the `symbiot_self` label. | **Closes the `CAP_NET_RAW` gap S1 left open** — for the default `udp` method the keep-set needs nothing added (§3.1 item 38). But `routes.method = icmp` is **not portable** → **D-077**. And the pass mark measures the probe, not the wait: at the default 6 probes/min a destination waits **10 s** for its slot, and 300 destinations take **50 minutes** (items 39–40). D-045's privacy review is untouched. | D-045, **D-077** |
 | S12 | 2026-10-03 | **pass** — 7 of 7 checks on both kernels, plus **five recorded limits** | **Root cannot silently remove the probes**: `bpftool link detach` on each of the four perf_event links returns **"Operation not supported"**, and disabling the tracefs event does nothing (aya attaches via `perf_event_open`). Config edits and binary replacement emit `self_tamper` within 2 s; `kill -9` leaves no clean marker so the next start is tagged `unclean_stop`. | Blinding Symbiot means **stopping** it, and that is recorded — a defensible promise for the trust docs (§4.4). But five limits must be *stated*: root can destroy the local evidence; **behavior 2 is not implementable as written** (ptrace stops the target, so a check inside it never runs — §3.1 item 33); behavior 1 cannot name the actor by polling; **SIGSTOP blinds it for a window no behavior covers** (item 35); and ETXTBSY, not Symbiot, blocks in-place binary patching. | — |
@@ -104,6 +105,7 @@ Raw numbers:
 - `10-discovery/results/spikes/S11-route-probing.md` — code at `spikes/S11` 0f10ab1
 - `10-discovery/results/spikes/S9-isolation-forest.md` — code at `spikes/S9` 4743d5e
 - `10-discovery/results/spikes/S7-tls-inspection.md` — code at `spikes/S7` b30a31e
+- `10-discovery/results/spikes/S8-local-llm.md` — code at `spikes/S8` 3d9b499
 
 ### 3.1 Spec changes these spikes owe
 
@@ -460,12 +462,54 @@ their increment is pulled. Nothing below is a spec rewrite made on the side.
     **the off switch is as load-bearing as the on switch** — and a CA left behind
     in a browser profile is a lasting weakening of that user's security.
 
-### 3.2 The gap common to all eleven: arm64, and now the disk
+**From S8 — `02-backend/02-ai-engine/model-adapter` and D-068**
+
+52. **Make `none` the starting strategy for Explain on small models, not the
+    floor.** Measured, it is the only strategy that reliably validates and the
+    only one that produced a correct *and* plain sentence — exactly what D-068
+    predicted when it said "the App gathers the facts and the model only writes
+    the wording". D-068 lists it last. For any model under ~3B it should be
+    first, with stronger strategies an optimisation to try per model rather than
+    a ladder to climb down. **Also re-order the ladder**: the text protocol
+    validated 2/4 against constrained's 4/4, so "constrained → text → none"
+    degrades into something *worse* before it reaches something better.
+53. **"Validated" must mean more than "matches the schema."** D-068 says every
+    call is "validated, repaired once, then degraded… nothing unvalidated runs".
+    A JSON-schema validator passes `{"what":"it","why":"it","do":"it"}`, which the
+    1B model actually emitted while scoring 4/4 on schema compliance. The spec
+    needs a **substance check** beside the shape check, and all three parts are
+    cheap and deterministic: a minimum length and distinct-word count; the alert's
+    required facts must survive the rewording (the App already has them, so it can
+    check); and the plain-language guide's own rules, which are mechanically
+    checkable and would have caught the 0.5B's "virus or malware" automatically.
+54. **Say that the template is the product and the model is the polish.** D-068's
+    "Explain has deterministic templates for the common alert types" is
+    understated: the template scored **4–5 plainness and 5/5 correctness at zero
+    cost and zero risk**, better on average than either model. State the order —
+    template first, a model only to reword a template that exists, and only when
+    its output passes the substance checks. That also makes **D-013 (AI optional)**
+    real: with templates carrying Explain, a machine with no model loses polish,
+    not function.
+55. **Gate the model-capability profile on honesty, not just capability.** The
+    0.5B wrote "likely a virus or malware" for an alert with no IOC match, and
+    inverted a brute-force into a successful login with a known password. A model
+    that manufactures certainty the evidence does not support is worse than no
+    model in a security tool — plain-language rule 5 exists for exactly this. A
+    model failing an honesty check on the eval set should be ineligible for
+    Explain **at any size**.
+56. **The cloud comparison the row asks for needs Ek's decision first.** It means
+    sending a real alert — a program path, a destination address, machine state —
+    to a third-party API, which P1 forbids by default and D-013 makes optional.
+    It was deliberately not done. When it is, it needs a named provider, a
+    statement of what may leave the machine, and a **synthetic** alert rather than
+    a real one.
+
+### 3.2 The gap common to all twelve: arm64, and now the disk
 
 The §1 rules name a Raspberry Pi 4 on aarch64 as real target hardware. **No
 spike has run on it**, because there is none on this machine: S1 has the
 arm64 binary and a run script ready, S2's `< 4%` Pi budget is unmeasured,
-S3, S10, S6, S5, S4, S12, S11, S9 and S7 are x86_64 only, and S5's "30 fps floor on a Pi-class
+S3, S10, S6, S5, S4, S12, S11, S9, S7 and S8 are x86_64 only, and S5's "30 fps floor on a Pi-class
 display" is unmeasured for the same reason. D-015 promises aarch64.
 
 S6 added a second hardware caveat of the same kind: the reference laptop's
