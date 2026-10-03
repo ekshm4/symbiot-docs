@@ -1,4 +1,4 @@
 Raw measurement logs for spike S7, copied verbatim from the symbiot code repo,
-branch spikes/S7, commit f9e6aed, path spikes/S7/logs/.
+branch spikes/S7, commit b30a31e, path spikes/S7/logs/.
 
 The spike branch is the source. Do not edit these here.
