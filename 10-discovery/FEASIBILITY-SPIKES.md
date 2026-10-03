@@ -93,7 +93,7 @@ Raw numbers:
 - `10-discovery/results/spikes/S6-sqlcipher.md` — code at `spikes/S6` 72e6615
 - `10-discovery/results/spikes/S5-app-render.md` — code at `spikes/S5` 8c9f781
 - `10-discovery/results/spikes/S4-blocking.md` — code at `spikes/S4` 124f606
-- `10-discovery/results/spikes/S12-self-tamper.md` — code at `spikes/S12` fca34f0
+- `10-discovery/results/spikes/S12-self-tamper.md` — code at `spikes/S12` c340fbe
 - `10-discovery/results/spikes/S11-route-probing.md` — code at `spikes/S11` 0f10ab1
 
 ### 3.1 Spec changes these spikes owe
@@ -316,11 +316,13 @@ their increment is pulled. Nothing below is a spec rewrite made on the side.
     agent. The honest promise is *"you will see that something happened and when,
     even if the detail is gone"*, and that sending events off-machine would change
     it but contradicts P1, which is a deliberate trade worth naming.
-37. **The strongest claim rests on one kernel.** `bpftool` is absent from the
-    Ubuntu 22.04 image (the package is `linux-tools-*`), so "root cannot detach
-    the probes" was verified on **6.1 only**. One guest run with the right package
-    closes it, and it is worth doing because that claim is what the trust
-    statement leans on.
+37. **The strongest claim is now verified on both kernels** (closed 2026-10-03).
+    "Root cannot detach the probes" initially rested on 6.1 only, because Ubuntu
+    has no `bpftool` package — it lives in `linux-tools-$(uname -r)`. With that
+    installed, 5.15 gives the same refusal, so the trust statement in item 36
+    stands on both supported kernels. What remains open is narrower: the refusal
+    is a **kernel** capability rather than a tool limitation, so it should be
+    re-checked if the kernel floor in D-015 moves.
 
 **From S11 — `03-agent/01-runtime/process-and-privileges` and `hop-path-routes`**
 
