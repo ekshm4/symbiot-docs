@@ -652,6 +652,49 @@ promise, so neither is a silent spec edit.
   are refused. Evidence:
   `10-discovery/results/spikes/S10-install.md` §4.4.
 
+### D-073 — The pipeline CPU budget is restated with encryption measured in it
+- **Status:** Proposed · 2026-10-03
+- **Decision:** Raise the `03-agent/03-event-pipeline/SECTION.md` CPU budget to a
+  figure measured with the encrypted store in place, and state its components
+  (capture, storage, cipher, enrichment, rules) rather than one aggregate.
+  Encryption at rest for events stays.
+- **Why:** S6 measured **SQLCipher alone at 1.6 core-% per 1,000 events/s**. The
+  budget allows **1 core-% per 1,000 events/s for the whole pipeline** — queue,
+  normalize, enrich, store, rules and MITRE tagging included. The cipher on its
+  own exceeds the entire allowance, so the budget is unreachable with an
+  encrypted store whatever else is optimised. The alternative — dropping
+  encryption at rest — contradicts the product: `encrypted-storage` exists so
+  that "if the disk is copied, it must be unreadable". In the best configuration
+  S6 found, storage alone is ~2.8 core-% per 1,000 events/s. This is the same
+  defect S2 found in the capture budget: a number nobody measured. A larger
+  honest budget is worth more than a small unmeasured one.
+- **Consequences:** `03-agent/03-event-pipeline/SECTION.md` budget line, and the
+  acceptance criterion that says the section budget is met. The index set in
+  `storage-api.md` §4 is the other half of the gap and is a separate contract
+  change (`10-discovery/FEASIBILITY-SPIKES.md` §3.1 item 19). Evidence:
+  `10-discovery/results/spikes/S6-sqlcipher.md` §2.6 and §4.1.
+
+### D-074 — What the default event retention actually promises
+- **Status:** Proposed · 2026-10-03
+- **Decision:** Keep `storage.events_max_gb = 5` as the binding default, lower
+  `storage.events_max_days` to the duration 5 GB actually buys, and say plainly
+  in the App and the docs that events are kept for **hours, not days**, unless
+  the user raises the cap.
+- **Why:** S6 measured **1,261 bytes per stored event** with the indexed set the
+  contract mandates. At the ~200 events/s S2 measured on a normal desktop that
+  is **21.8 GB/day**, so the 5 GB cap holds **5.5 hours**; at the 5,000
+  events/s the pipeline budget names it holds **13.2 minutes**. Thirty days at
+  200 events/s would need **653 GB**. "30 days or 5 GB, whichever first" reads
+  like two comparable limits and is ~130× from being one. Raising the size
+  default instead is not an option on a laptop.
+- **Consequences:** user-visible, which is why it is a decision and not a doc
+  fix — the App cannot offer a 30-day history by default, so anything in
+  `01-frontend` that implies one needs re-reading, along with
+  `storage-api.md` §5 and the `encrypted-storage` config table. Cutting the
+  index set (§3.1 item 19) would recover about 15% of the bytes, not an order of
+  magnitude. Evidence: `10-discovery/results/spikes/S6-sqlcipher.md` §2.5
+  and §4.4.
+
 ## Rejected or deferred
 
 ### D-048 — Central manager, fleet management and clustering

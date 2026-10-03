@@ -3,11 +3,12 @@
 **Status:** Draft v0 · 2026-10-01, results added 2026-10-03 · these are the
 only build work allowed before the scope freeze (D-061).
 
-**4 of 12 run** (§3): S1, S3 and S10 pass, S2 is partial. That covers
+**5 of 12 run** (§3): S1, S3 and S10 pass; S2 and S6 are partial. That covers
 F1–F3 + F10, the feasibility quarter of the validation gate
-(`10-discovery/VALIDATION-PLAN.md` §4). The F1–F12 pass mark in §1 of that
-file also wants S5 and S6 to pass or have a written fix, so the feasibility
-track is **not finished**.
+(`10-discovery/VALIDATION-PLAN.md` §4). The F1–F12 pass mark in §1 of that file
+also wants **S5 and S6 to pass or have a written fix**: S6 has a written fix
+(§3.1 items 15–20, D-073, D-074) and S5 has not run, so the feasibility track is
+**not finished**.
 
 A spike is a small, time-boxed experiment that answers one question: **can
 we build this, with the time and skills we have?** It's not product code.
@@ -64,8 +65,8 @@ One row per spike when its time box ends. Raw numbers are copied verbatim
 from each spike branch into `10-discovery/results/spikes/`; the spike branch
 in the code repo is the source, those copies are not edited here.
 
-Four spikes have run (2026-10-03). **Each row is graded against its own pass
-mark in §2, not against "it worked."** Three pass, one is partial.
+Five spikes have run (2026-10-03). **Each row is graded against its own pass
+mark in §2, not against "it worked."** Three pass, two are partial.
 
 | # | Date | Result (pass / fail / partial) | Key numbers | Scope consequence | Decision touched |
 |---|------|-------------------------------|-------------|-------------------|------------------|
@@ -75,7 +76,7 @@ mark in §2, not against "it worked."** Three pass, one is partial.
 | S10 | 2026-10-03 | **pass for the Agent**; the App package is not started | Clean install → protected in **8.9 s** (Debian 12), **12.9 s** (Ubuntu 22.04), **51.5 s** (Fedora 44) against a 120 s budget, **no prompts**; purge/erase leaves nothing on all three. Runtime capabilities match the documented keep-set exactly. `systemd-analyze` **7.9 EXPOSED**. | Found a would-be shipping bug: `symbiot status` cannot read its own state directory as a normal user → **D-071**. Unit hardening → **D-072**. Three more additions in §3.1. The row names the App `.deb`/AppImage too; that half is unanswered. | D-071, D-072 |
 | S4 | | | | | — |
 | S5 | | | | | D-003 |
-| S6 | | | | | — |
+| S6 | 2026-10-03 | **partial** — the question answers yes, the "budget met" clause does not | SQLCipher sustains **4,981 ev/s, 0 drops, p99 21.9 ms** (budget 100 ms) and costs **no disk space**. But as specced, 5,000 ev/s collapses to **613/s with 16.5% shed**; without the ten indexes of `storage-api.md` §4 the same code does **4,798/s, 0 drops**. The default `wal_autocheckpoint` on the commit path costs **p99 439 ms at 200 ev/s**. Storage **1,261 B/event**. Behaviors 1, 2, 3, 8 pass. | **SQLCipher is not the obstacle; the mandated index set is** (14–23× WAL amplification; 44 points of core CPU even with I/O removed). Three budget lines cannot be met by tuning: the pipeline CPU budget vs encryption → **D-073**; the retention default (5 GB = **5.5 h**, not 30 days) → **D-074**; the index set itself is a contract change (§3.1). | D-073, D-074 |
 | S7 | | | | | D-028 |
 | S8 | | | | | D-013, D-022 |
 | S9 | | | | | — |
@@ -88,8 +89,9 @@ Raw numbers:
 - `10-discovery/results/spikes/S2-capture-budget.md` — code at `spikes/S2` 876da9f
 - `10-discovery/results/spikes/S3-attribution.md` — code at `spikes/S3` 015c396
 - `10-discovery/results/spikes/S10-install.md` — code at `spikes/S10` 3913f58
+- `10-discovery/results/spikes/S6-sqlcipher.md` — code at `spikes/S6` 72e6615
 
-### 3.1 Spec changes these four spikes owe
+### 3.1 Spec changes these spikes owe
 
 **Not applied.** A spec is build-ready only while its increment is active
 (`00-foundation/definition-of-ready.md`) and no increment is, so these are
@@ -151,12 +153,59 @@ their increment is pulled. Nothing below is a spec rewrite made on the side.
     data, or keep it and document how a user removes it.
 14. Behavior 3 → **D-072**. Status over the socket → **D-071**.
 
-### 3.2 The gap common to all four: arm64
+**From S6 — `03-agent/01-runtime/encrypted-storage` and `storage-api.md`**
+
+15. **WAL checkpointing must not run on the commit path.** Set
+    `wal_autocheckpoint=0` and run `wal_checkpoint(PASSIVE)` from a dedicated
+    thread. Left at SQLite's default this misses the 100 ms latency budget at
+    **200 events/s** — p99 439 ms, commit p99 303 ms — and costs 5.9× the
+    throughput at 5,000 ev/s. It is one pragma and it is in no spec.
+16. **The WAL needs a ceiling and a stated behavior at it.** Unchecked it
+    reached **666 MB in 25 s**; even with a background checkpointer it peaked at
+    **1.29 GB** on a rotating disk, because one PASSIVE checkpoint there takes
+    up to 4.8 s. Behavior 7 covers the data volume below 2% free; nothing covers
+    the WAL getting there first. A blocking `wal_checkpoint(TRUNCATE)` above a
+    configured size is the obvious answer and is a deliberate latency spike, so
+    it should be specced rather than discovered.
+17. **`synchronous=NORMAL`, and say why.** `FULL` gives a p99 of **19.8 s** on
+    this disk. NORMAL under WAL risks losing the last commits on power loss but
+    not corruption, which is all behavior 8 promises and was verified by the
+    `kill -9` test. The durability limit that buys belongs in
+    `80-go-to-market/trust/SECURITY-OVERVIEW.md`, stated plainly.
+18. **Batch size belongs in config, defaulted to about 100.** It is the
+    latency/throughput dial: batch 100 was the only value inside the p99 budget
+    (40.8 ms vs 155 ms at 500), at a cost of 18% throughput.
+19. **`storage-api.md` §4's indexed set is the single most expensive line in
+    the storage design and should be justified per field.** Ten single-column
+    indexes on high-cardinality keys cost 14–23× WAL write amplification on a
+    753-byte event and **44 points of core CPU with disk I/O removed entirely**.
+    The contract says "minimum". Cheapest fixes first: drop the low-cardinality
+    ones (`event.category`, `event.type`, `event.module`,
+    `symbiot.labels.training`, the last non-null on 3% of events); replace
+    per-field indexes with composites matching real queries (`(pname, ts)`,
+    `(dip, ts)`); or index a rollup rather than the hot append path. **How far
+    it can be cut depends on the App's real query set, which does not exist
+    yet** — so this is a contract change to make during `spec-refresh.md`, and
+    it should be re-measured first against a real capture from S3, because this
+    spike's synthetic high-cardinality keys are probably pessimistic.
+20. **Startup.** Opening the store cost **0.44–1.00 s** on x86 — of which
+    ~375 ms is SQLCipher's PBKDF2 and most of the rest is `CREATE INDEX` on an
+    empty database — against a `< 2 s` startup-to-ready budget on a Pi 4. Worth
+    a real figure when the Pi exists; `PRAGMA kdf_iter` is tunable at a stated
+    security cost.
+
+### 3.2 The gap common to all five: arm64, and now the disk
 
 The §1 rules name a Raspberry Pi 4 on aarch64 as real target hardware. **No
 spike has run on it**, because there is none on this machine: S1 has the
 arm64 binary and a run script ready, S2's `< 4%` Pi budget is unmeasured,
-S3 and S10 are x86_64 only. D-015 promises aarch64.
+S3, S10 and S6 are x86_64 only. D-015 promises aarch64.
+
+S6 added a second hardware caveat of the same kind: the reference laptop's
+disk is a **5400 rpm HDD**, not an SSD, so every I/O figure in S6 is a floor.
+S6 brackets each one with a RAM-backed run so an SSD can be placed between
+the two, and the CPU verdict on the index set holds either way (69.3% → 64.5%).
+The §1 rules also name a 1–2 vCPU VPS, which no spike has used.
 
 This needs one of two things, and it is an owner call (**NEEDS EK**): supply
 a Pi 4, or drop aarch64 from D-015 for v1 and record it as a return-queue

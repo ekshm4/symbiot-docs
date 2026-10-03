@@ -2,12 +2,14 @@
 
 A section cannot be handed to a build agent while it relies on a Proposed decision (`00-foundation/definition-of-ready.md`). Accept, amend or reject each one below in `00-foundation/decisions-log.md`.
 
-**2 Proposed decisions.** New ones from the rebuild are marked.
+**4 Proposed decisions.** New ones from the rebuild are marked.
 
 | Decision | Title | Blocks (sections and specs that rely on it) |
 |---|---|---|
 | D-071 | `symbiot status` and `doctor` ask the daemon over the socket | — |
 | D-072 | How far to harden the `symbiotd` systemd unit | — |
+| D-073 | The pipeline CPU budget is restated with encryption measured in it | — |
+| D-074 | What the default event retention actually promises | — |
 
 ## Settled in the rebuild
 

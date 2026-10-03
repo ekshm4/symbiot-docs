@@ -9,7 +9,7 @@ unusual in one plain sentence, and lets you act safely.
 
 | | |
 |---|---|
-| **Stage** | Discovery (`10-discovery/`). Of its three tracks only feasibility has moved: **4 of 12 spikes run** — S1, S3, S10 pass, S2 partial (`FEASIBILITY-SPIKES.md` §3). Charter-user interviews and the L0 prototype have **not started**, and neither has the viability track. |
+| **Stage** | Discovery (`10-discovery/`). Of its three tracks only feasibility has moved: **5 of 12 spikes run** — S1, S3, S10 pass, S2 and S6 partial (`FEASIBILITY-SPIKES.md` §3). Charter-user interviews and the L0 prototype have **not started**, and neither has the viability track. |
 | **Next gate** | Validation gate (`10-discovery/VALIDATION-PLAN.md` §4, D-061). The spikes cover its feasibility quarter; the value, usability and viability evidence is all still missing, and the §1 pass marks are still **NEEDS EK**. |
 | **Active increment** | none yet. Increment 0 starts after the gate (`20-increments/`) |
 | **v1** | increments 0 → 1 → 2: 68 specs, 421 of 945 behaviors. The rest waits in a ranked return queue. Nothing is deleted. |
@@ -165,7 +165,8 @@ symbiot-docs/
 │   │       ├── S1-ebpf-load.md
 │   │       ├── S10-install.md
 │   │       ├── S2-capture-budget.md
-│   │       └── S3-attribution.md
+│   │       ├── S3-attribution.md
+│   │       └── S6-sqlcipher.md
 │   └── templates/
 │       ├── charter-agreement.md
 │       └── session-notes.md
