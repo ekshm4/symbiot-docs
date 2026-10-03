@@ -3,7 +3,7 @@
 **Status:** Draft v0 · 2026-10-01, results added 2026-10-03 · these are the
 only build work allowed before the scope freeze (D-061).
 
-**6 of 12 run** (§3): S1, S3 and S10 pass; S2, S5 and S6 are partial. That
+**7 of 12 run** (§3): S1, S3, S4 and S10 pass; S2, S5 and S6 are partial. That
 covers F1–F3 + F10, the feasibility quarter of the validation gate
 (`10-discovery/VALIDATION-PLAN.md` §4), **and S5 and S6, which the F1–F12 pass
 mark in §1 of that file additionally wants to "pass or have a written fix".**
@@ -66,8 +66,8 @@ One row per spike when its time box ends. Raw numbers are copied verbatim
 from each spike branch into `10-discovery/results/spikes/`; the spike branch
 in the code repo is the source, those copies are not edited here.
 
-Six spikes have run (2026-10-03). **Each row is graded against its own pass
-mark in §2, not against "it worked."** Three pass, three are partial.
+Seven spikes have run (2026-10-03). **Each row is graded against its own pass
+mark in §2, not against "it worked."** Four pass, three are partial.
 
 | # | Date | Result (pass / fail / partial) | Key numbers | Scope consequence | Decision touched |
 |---|------|-------------------------------|-------------|-------------------|------------------|
@@ -75,7 +75,7 @@ mark in §2, not against "it worked."** Three pass, three are partial.
 | S2 | 2026-10-03 | **partial** — laptop pass, Pi not run | Normal (~200 ev/s): **1.02%** of one core (budget 1.5%), p50 121 µs, p99 149 µs (budget 20 ms), RSS **13.7 MB** (budget 40 MB). Flood 50k/s for 10 s: 5.7% of one core, **zero drops**, recovery **652 ms** (budget 5 s). | The budget stands, but it is **not checkable as written**: per-event cost varies **6.6×** with event rate, so the spec must name a reference rate. Four additions in §3.1. The pass mark says "laptop **and** Pi"; the Pi half is unrun, so this row cannot read pass. | — |
 | S3 | 2026-10-03 | **pass** | **166 of 166** connections attributed, **0 wrong** (mark ≥ 99%, no wrong attributions). 100% on all four hard cases: `curl` loop, immediate-exit process, own network namespace, fork-without-exec. Two gaps found and fixed in-spike: `docker run --rm` cgroup resolution **1/5 → 5/5**; processes that exec'd before the agent started **0% → 100%**. | No decision. Attribution must be joined **in the kernel at connect time** — reading `/proc` when the event arrives fails exactly the cases this row exists to test. Four spec additions in §3.1. | — |
 | S10 | 2026-10-03 | **pass for the Agent**; the App package is not started | Clean install → protected in **8.9 s** (Debian 12), **12.9 s** (Ubuntu 22.04), **51.5 s** (Fedora 44) against a 120 s budget, **no prompts**; purge/erase leaves nothing on all three. Runtime capabilities match the documented keep-set exactly. `systemd-analyze` **7.9 EXPOSED**. | Found a would-be shipping bug: `symbiot status` cannot read its own state directory as a normal user → **D-071**. Unit hardening → **D-072**. Three more additions in §3.1. The row names the App `.deb`/AppImage too; that half is unanswered. | D-071, D-072 |
-| S4 | | | | | — |
+| S4 | 2026-10-03 | **pass** — 7 of 7 checks on both kernels | **A rule is live when `nft` returns, and `nft` returns in 2 ms** — three orders of magnitude inside the "< 1 s" mark; undo 13–27 ms. **Per-program blocking works**: `socket cgroupv2 level 1` blocked only the program in the cgroup (12 blocked vs 0 outside, 20 successes outside) and is **inherited by forked and exec'd children**. Identical on **5.15** and 6.1. 10,000-element set insert in 18–19 ms. | **The per-program answer the row asks for is yes** → **D-075** (`response.block_program`), which also justifies D-072 withholding `ProtectControlGroups`. But a blocked connection **hangs**: `reject` and `drop` are indistinguishable to the app (both time out) while the cgroup match refuses immediately → **D-076**. Domain blocking is resolve-then-set only — nftables cannot match a name — and needs a refresh story (§3.1 item 29). | D-075, D-076 |
 | S5 | 2026-10-03 | **partial** — frames and transport pass, memory misses | **58.8 fps (a 60 Hz vsync) in every configuration** — 1,000 ev/s, 500 endpoints, ~4,070 live arcs, bundling off, 2,000 endpoints, 90 s continuous. Globe **0.43–1.59 ms** and list **0.03–1.32 ms** of a 16.67 ms frame: **5.0–16.6% of the budget**. Transport over a real Unix socket: ~1,000 ev/s in ~1,700 batches, 0 inject failures. **Memory 357 MB PSS / 571 MB RSS at 1,000 ev/s against < 300 MB**; met only at idle (215 MB) and at S2's 200 ev/s rate (256 MB). | **Nothing threatens D-003** — the engine has ~6× the headroom it needs. But: measured in real WebKitGTK 2.52.6, **not in Tauri** (its `-dev` headers are absent here), so the memory figure must be re-taken under Tauri. Four consequences in §3.1 items 21–26, the first being that `agent-client` must not read the socket on the UI thread — doing so gave **1 frame in 25 s**. | D-003 (unchanged) |
 | S6 | 2026-10-03 | **partial** — the question answers yes, the "budget met" clause does not | SQLCipher sustains **4,981 ev/s, 0 drops, p99 21.9 ms** (budget 100 ms) and costs **no disk space**. But as specced, 5,000 ev/s collapses to **613/s with 16.5% shed**; without the ten indexes of `storage-api.md` §4 the same code does **4,798/s, 0 drops**. The default `wal_autocheckpoint` on the commit path costs **p99 439 ms at 200 ev/s**. Storage **1,261 B/event**. Behaviors 1, 2, 3, 8 pass. | **SQLCipher is not the obstacle; the mandated index set is** (14–23× WAL amplification; 44 points of core CPU even with I/O removed). Three budget lines cannot be met by tuning: the pipeline CPU budget vs encryption → **D-073**; the retention default (5 GB = **5.5 h**, not 30 days) → **D-074**; the index set itself is a contract change (§3.1). | D-073, D-074 |
 | S7 | | | | | D-028 |
@@ -92,6 +92,7 @@ Raw numbers:
 - `10-discovery/results/spikes/S10-install.md` — code at `spikes/S10` 3913f58
 - `10-discovery/results/spikes/S6-sqlcipher.md` — code at `spikes/S6` 72e6615
 - `10-discovery/results/spikes/S5-app-render.md` — code at `spikes/S5` 8c9f781
+- `10-discovery/results/spikes/S4-blocking.md` — code at `spikes/S4` 124f606
 
 ### 3.1 Spec changes these spikes owe
 
@@ -240,12 +241,47 @@ their increment is pulled. Nothing below is a spec rewrite made on the side.
     real view strokes more paths per frame and **0.70 ms is optimistic**.
     Re-measure with the real geometry before spending the headroom.
 
-### 3.2 The gap common to all six: arm64, and now the disk
+**From S4 — `03-agent/08-response-modules/response`, and the harness**
+
+27. **A blocked connection must fail visibly, not hang** → **D-076**. Measured,
+    `reject` and `drop` are indistinguishable to the application (both a connect
+    timeout) for `ip daddr` matches, while the cgroup match refuses immediately.
+    The plain-language layer should say what the user will see inside the blocked
+    app, because "it will hang" and "it will say it cannot connect" are different
+    promises.
+28. **Per-program blocking is practical** → **D-075**. The consequence to carry
+    into the spec is that the hard part is *not* nftables: the Agent must move a
+    running process into a cgroup it owns, taking it out of its systemd scope,
+    and that interaction is unexamined. Note in **D-072** that its withholding of
+    `ProtectControlGroups` is now justified by a measurement.
+29. **"Block by domain" needs a refresh story.** nftables cannot match a name, so
+    the only implementation is resolve → set → keep fresh. The set half is cheap
+    (10,000 addresses in 19 ms); unspecified are who re-resolves and how often,
+    the window between a DNS answer and the set update, and whether the block
+    hooks the DNS answers `capture.dns` already sees — which is the obvious
+    design given S3 and is in no spec. IPv6 sets are untested. Until that is
+    written, "block by domain" over-promises.
+30. **`response.block_ip` should refuse, or warn, when asked to block an address
+    bound to a local interface.** A reject rule on such an address also kills
+    traffic whose *replies* are addressed to it. This surfaced as a test artifact
+    in S4 but the edge is real.
+31. **Blocking an already-open connection is untested.** S4 only prevented new
+    connections, and the common case is a user blocking something that is
+    talking *right now*. Whether existing flows are cut or merely prevented from
+    reopening is unmeasured and is what the user will judge the feature on.
+32. **The guest harness is committed now** (`spikes/S4/run-guest.sh`): a qcow2
+    overlay per run, an `xorriso` NoCloud seed, user-mode networking, no host
+    root. **The equivalent harness for S1 and S10 was never committed**, so those
+    two results cannot be reproduced as their write-ups describe. Re-running them
+    against this harness would restore that, and it is the cheapest way to close
+    the gap.
+
+### 3.2 The gap common to all seven: arm64, and now the disk
 
 The §1 rules name a Raspberry Pi 4 on aarch64 as real target hardware. **No
 spike has run on it**, because there is none on this machine: S1 has the
 arm64 binary and a run script ready, S2's `< 4%` Pi budget is unmeasured,
-S3, S10, S6 and S5 are x86_64 only, and S5's "30 fps floor on a Pi-class
+S3, S10, S6, S5 and S4 are x86_64 only, and S5's "30 fps floor on a Pi-class
 display" is unmeasured for the same reason. D-015 promises aarch64.
 
 S6 added a second hardware caveat of the same kind: the reference laptop's

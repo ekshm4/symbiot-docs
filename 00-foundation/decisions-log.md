@@ -695,6 +695,47 @@ promise, so neither is a silent spec edit.
   magnitude. Evidence: `10-discovery/results/spikes/S6-sqlcipher.md` §2.5
   and §4.4.
 
+### D-075 — Blocking a program, not only an address
+- **Status:** Proposed · 2026-10-03
+- **Decision:** Add `response.block_program` alongside `response.block_ip`,
+  implemented as a cgroup the Agent owns plus an `nft socket cgroupv2` rule.
+  Keep `block_ip` as it is.
+- **Why:** S4 measured per-program blocking working on **both** supported
+  kernels including the 5.15 floor: the rule blocks only the program inside the
+  cgroup (12 blocked attempts against 0 for a program outside it) and is
+  **inherited by forked and exec'd children**, so it cannot be escaped by
+  spawning a helper. The S4 row anticipated that users would expect "block this
+  app, as Little Snitch does", and there is now no technical reason to ship only
+  address blocking. A spike that removes a limitation is worth acting on.
+- **Consequences:** the real risk is **not** the nftables part. The Agent has to
+  move an already-running process into a cgroup it controls, which takes it out
+  of whatever cgroup systemd or the desktop put it in, with unexamined
+  consequences for resource limits and for whatever else manages that tree —
+  that interaction needs its own spike or a design note before this is built.
+  It also retroactively justifies **D-072** withholding `ProtectControlGroups`
+  from the unit, which should be noted there. Touches
+  `03-agent/08-response-modules/response` and the tool list in `COVERAGE.md` §5.
+  Evidence: `10-discovery/results/spikes/S4-blocking.md` §2.3 and §4.1.
+
+### D-076 — What a blocked connection looks like to the application
+- **Status:** Proposed · 2026-10-03
+- **Decision:** A blocked connection must fail **immediately and visibly**
+  wherever the kernel will give that behaviour, not hang. The plain-language
+  layer states what the user will see inside the blocked app.
+- **Why:** S4 found `reject` and `drop` **indistinguishable to the
+  application** for `ip daddr` matches — both appeared as a connect timeout —
+  while the cgroup match with the same `reject` verdict produced an immediate
+  `ECONNREFUSED`. Nothing in the specs picks between them, and the difference is
+  user-visible: a hang is indistinguishable from a broken network and will be
+  reported as "Symbiot broke my internet", whereas a refusal reads as a block.
+  A security tool that makes applications hang silently fails P2's spirit as
+  much as a destructive action without confirmation would.
+- **Consequences:** `03-agent/08-response-modules/response` picks the verdict and
+  documents it; the alert and plain-language copy gain a line about what the app
+  will do. Worth re-measuring against a genuinely remote destination first —
+  S4 only had local targets, and the manner may differ over a real path
+  (`S4-blocking.md` §4.6). Evidence: `S4-blocking.md` §2.2 and §4.2.
+
 ## Rejected or deferred
 
 ### D-048 — Central manager, fleet management and clustering
