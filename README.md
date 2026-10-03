@@ -317,8 +317,10 @@ symbiot-docs/
 │   │           └── S9/
 │   │               ├── PROVENANCE.txt
 │   │               ├── environment.txt
+│   │               ├── matrix-s9-extraction.txt
 │   │               ├── matrix-s9.jsonl
-│   │               └── run-default.txt
+│   │               ├── run-default.txt
+│   │               └── run-with-extraction.txt
 │   └── templates/
 │       ├── charter-agreement.md
 │       └── session-notes.md
