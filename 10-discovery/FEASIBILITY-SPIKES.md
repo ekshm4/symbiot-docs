@@ -3,7 +3,7 @@
 **Status:** Draft v0 · 2026-10-01, results added 2026-10-03 · these are the
 only build work allowed before the scope freeze (D-061).
 
-**7 of 12 run** (§3): S1, S3, S4 and S10 pass; S2, S5 and S6 are partial. That
+**8 of 12 run** (§3): S1, S3, S4, S10 and S12 pass; S2, S5 and S6 are partial. That
 covers F1–F3 + F10, the feasibility quarter of the validation gate
 (`10-discovery/VALIDATION-PLAN.md` §4), **and S5 and S6, which the F1–F12 pass
 mark in §1 of that file additionally wants to "pass or have a written fix".**
@@ -66,8 +66,8 @@ One row per spike when its time box ends. Raw numbers are copied verbatim
 from each spike branch into `10-discovery/results/spikes/`; the spike branch
 in the code repo is the source, those copies are not edited here.
 
-Seven spikes have run (2026-10-03). **Each row is graded against its own pass
-mark in §2, not against "it worked."** Four pass, three are partial.
+Eight spikes have run (2026-10-03). **Each row is graded against its own pass
+mark in §2, not against "it worked."** Five pass, three are partial.
 
 | # | Date | Result (pass / fail / partial) | Key numbers | Scope consequence | Decision touched |
 |---|------|-------------------------------|-------------|-------------------|------------------|
@@ -82,7 +82,7 @@ mark in §2, not against "it worked."** Four pass, three are partial.
 | S8 | | | | | D-013, D-022 |
 | S9 | | | | | — |
 | S11 | | | | | D-045 |
-| S12 | | | | | — |
+| S12 | 2026-10-03 | **pass** — 7 of 7 checks on both kernels, plus **five recorded limits** | **Root cannot silently remove the probes**: `bpftool link detach` on each of the four perf_event links returns **"Operation not supported"**, and disabling the tracefs event does nothing (aya attaches via `perf_event_open`). Config edits and binary replacement emit `self_tamper` within 2 s; `kill -9` leaves no clean marker so the next start is tagged `unclean_stop`. | Blinding Symbiot means **stopping** it, and that is recorded — a defensible promise for the trust docs (§4.4). But five limits must be *stated*: root can destroy the local evidence; **behavior 2 is not implementable as written** (ptrace stops the target, so a check inside it never runs — §3.1 item 33); behavior 1 cannot name the actor by polling; **SIGSTOP blinds it for a window no behavior covers** (item 35); and ETXTBSY, not Symbiot, blocks in-place binary patching. | — |
 
 Raw numbers:
 
@@ -93,6 +93,7 @@ Raw numbers:
 - `10-discovery/results/spikes/S6-sqlcipher.md` — code at `spikes/S6` 72e6615
 - `10-discovery/results/spikes/S5-app-render.md` — code at `spikes/S5` 8c9f781
 - `10-discovery/results/spikes/S4-blocking.md` — code at `spikes/S4` 124f606
+- `10-discovery/results/spikes/S12-self-tamper.md` — code at `spikes/S12` fca34f0
 
 ### 3.1 Spec changes these spikes owe
 
@@ -276,12 +277,56 @@ their increment is pulled. Nothing below is a spec rewrite made on the side.
     against this harness would restore that, and it is the cheapest way to close
     the gap.
 
-### 3.2 The gap common to all seven: arm64, and now the disk
+**From S12 — `03-agent/01-runtime/self-protection` and the trust docs**
+
+33. **Behavior 2 is not implementable as written.** "A `ptrace` attach … emits a
+    `syscall/admin` event" cannot be done by a check inside the traced process:
+    `PTRACE_ATTACH` **stops** the target, so the check never runs. Measured, it
+    was visible only as a 3,016 ms unexplained gap. Rewrite it to say the
+    observation happens in an **eBPF hook on the syscall**, which the Agent
+    already has the machinery for. Note also that `process_vm_readv` does *not*
+    stop the target, so the behavior's two halves are different problems and it
+    currently treats them as one.
+34. **Behavior 1 cannot name the acting process if the change is found by
+    polling** — nothing holds the file open by the time we look. Either say the
+    actor is best-effort and may be unknown, or require fanotify (`FAN_MODIFY`
+    carries the pid) or an eBPF hook. Add a **debounce** too: one unlink-and-
+    replace produced two `self_tamper` events because the poll caught the file
+    mid-copy.
+35. **New behavior: notice your own silence.** Nothing in the six behaviors
+    covers being stopped, frozen or starved. `SIGSTOP` for 4 s blinded the agent
+    completely — no files touched, nothing killed, no probes removed — and was
+    visible only because the spike timed its own loop and reported a 3,241 ms
+    gap. Propose: the Agent reports a gap in its own event drain above a
+    threshold as `agent/error` tagged `capture_gap`, and the health strip shows
+    the window it cannot account for. This covers SIGSTOP, the cgroup freezer,
+    OOM stalls and scheduling starvation at once, it is nearly free in a loop S2
+    showed is wakeup-bound, and it is the only one of S12's limits with a clean
+    fix.
+36. **`80-go-to-market/trust/SECURITY-OVERVIEW.md` needs the plain statement
+    this spike exists for**, and it is needed **now** — the trust docs exist
+    today even though `self-protection` is in the return queue. The defensible
+    version, all of it measured: Symbiot detects tampering with its files,
+    config and lifecycle and reports an unclean stop; root **cannot** silently
+    remove its kernel probes, so blinding it means stopping it and that is
+    recorded; root **can** destroy the local records afterwards and **can**
+    freeze it for a window, which Symbiot reports but cannot reconstruct. Nothing
+    stored only on the machine survives root on that machine — true of every host
+    agent. The honest promise is *"you will see that something happened and when,
+    even if the detail is gone"*, and that sending events off-machine would change
+    it but contradicts P1, which is a deliberate trade worth naming.
+37. **The strongest claim rests on one kernel.** `bpftool` is absent from the
+    Ubuntu 22.04 image (the package is `linux-tools-*`), so "root cannot detach
+    the probes" was verified on **6.1 only**. One guest run with the right package
+    closes it, and it is worth doing because that claim is what the trust
+    statement leans on.
+
+### 3.2 The gap common to all eight: arm64, and now the disk
 
 The §1 rules name a Raspberry Pi 4 on aarch64 as real target hardware. **No
 spike has run on it**, because there is none on this machine: S1 has the
 arm64 binary and a run script ready, S2's `< 4%` Pi budget is unmeasured,
-S3, S10, S6, S5 and S4 are x86_64 only, and S5's "30 fps floor on a Pi-class
+S3, S10, S6, S5, S4 and S12 are x86_64 only, and S5's "30 fps floor on a Pi-class
 display" is unmeasured for the same reason. D-015 promises aarch64.
 
 S6 added a second hardware caveat of the same kind: the reference laptop's
