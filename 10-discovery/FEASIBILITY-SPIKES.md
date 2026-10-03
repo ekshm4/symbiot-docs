@@ -3,7 +3,7 @@
 **Status:** Draft v0 · 2026-10-01, results added 2026-10-03 · these are the
 only build work allowed before the scope freeze (D-061).
 
-**10 of 12 run** (§3): S1, S3, S4, S10, S11 and S12 pass; S2, S5, S6 and S9 are partial. That
+**11 of 12 run** (§3): S1, S3, S4, S10, S11 and S12 pass; S2, S5, S6, S7 and S9 are partial. That
 covers F1–F3 + F10, the feasibility quarter of the validation gate
 (`10-discovery/VALIDATION-PLAN.md` §4), **and S5 and S6, which the F1–F12 pass
 mark in §1 of that file additionally wants to "pass or have a written fix".**
@@ -66,8 +66,9 @@ One row per spike when its time box ends. Raw numbers are copied verbatim
 from each spike branch into `10-discovery/results/spikes/`; the spike branch
 in the code repo is the source, those copies are not edited here.
 
-Ten spikes have run (2026-10-03). **Each row is graded against its own pass
-mark in §2, not against "it worked."** Six pass, four are partial.
+Eleven spikes have run (2026-10-03). **Each row is graded against its own pass
+mark in §2, not against "it worked."** Six pass, five are partial. **Only S8
+remains**, and it needs hardware this machine does not have.
 
 | # | Date | Result (pass / fail / partial) | Key numbers | Scope consequence | Decision touched |
 |---|------|-------------------------------|-------------|-------------------|------------------|
@@ -78,7 +79,7 @@ mark in §2, not against "it worked."** Six pass, four are partial.
 | S4 | 2026-10-03 | **pass** — 7 of 7 checks on both kernels | **A rule is live when `nft` returns, and `nft` returns in 2 ms** — three orders of magnitude inside the "< 1 s" mark; undo 13–27 ms. **Per-program blocking works**: `socket cgroupv2 level 1` blocked only the program in the cgroup (12 blocked vs 0 outside, 20 successes outside) and is **inherited by forked and exec'd children**. Identical on **5.15** and 6.1. 10,000-element set insert in 18–19 ms. | **The per-program answer the row asks for is yes** → **D-075** (`response.block_program`), which also justifies D-072 withholding `ProtectControlGroups`. But a blocked connection **hangs**: `reject` and `drop` are indistinguishable to the app (both time out) while the cgroup match refuses immediately → **D-076**. Domain blocking is resolve-then-set only — nftables cannot match a name — and needs a refresh story (§3.1 item 29). | D-075, D-076 |
 | S5 | 2026-10-03 | **partial** — frames and transport pass, memory misses | **58.8 fps (a 60 Hz vsync) in every configuration** — 1,000 ev/s, 500 endpoints, ~4,070 live arcs, bundling off, 2,000 endpoints, 90 s continuous. Globe **0.43–1.59 ms** and list **0.03–1.32 ms** of a 16.67 ms frame: **5.0–16.6% of the budget**. Transport over a real Unix socket: ~1,000 ev/s in ~1,700 batches, 0 inject failures. **Memory 357 MB PSS / 571 MB RSS at 1,000 ev/s against < 300 MB**; met only at idle (215 MB) and at S2's 200 ev/s rate (256 MB). | **Nothing threatens D-003** — the engine has ~6× the headroom it needs. But: measured in real WebKitGTK 2.52.6, **not in Tauri** (its `-dev` headers are absent here), so the memory figure must be re-taken under Tauri. Four consequences in §3.1 items 21–26, the first being that `agent-client` must not read the socket on the UI thread — doing so gave **1 frame in 25 s**. | D-003 (unchanged) |
 | S6 | 2026-10-03 | **partial** — the question answers yes, the "budget met" clause does not | SQLCipher sustains **4,981 ev/s, 0 drops, p99 21.9 ms** (budget 100 ms) and costs **no disk space**. But as specced, 5,000 ev/s collapses to **613/s with 16.5% shed**; without the ten indexes of `storage-api.md` §4 the same code does **4,798/s, 0 drops**. The default `wal_autocheckpoint` on the commit path costs **p99 439 ms at 200 ev/s**. Storage **1,261 B/event**. Behaviors 1, 2, 3, 8 pass. | **SQLCipher is not the obstacle; the mandated index set is** (14–23× WAL amplification; 44 points of core CPU even with I/O removed). Three budget lines cannot be met by tuning: the pipeline CPU budget vs encryption → **D-073**; the retention default (5 GB = **5.5 h**, not 30 days) → **D-074**; the index set itself is a contract change (§3.1). | D-073, D-074 |
-| S7 | | | | | D-028 |
+| S7 | 2026-10-03 | **partial** — 10 of 10 checks pass, but the mark names **browsers** and none was run | curl gets the origin's body back through an intercepting proxy on **system trust alone**, and the proxy sees the plaintext. **`curl --pinnedpubkey` refuses with exit 90** and a control proves the pin is good. **HTTP/2 survives** — `h2` end to end against an h2 nginx origin. CA installs into the system store *and* an NSS database. Cost **+76 ms/request** (83 vs 7 ms) and **265 ms median to mint a leaf**; **EC P-256 is 28 ms against RSA's 237 ms**. | **Workable, and pinned clients fail cleanly** — the behaviour that matters most for trust. But **HTTP/3 bypasses the design entirely** (QUIC never sends CONNECT) so D-028 must take a position (§3.1 item 49); **browsers use NSS, not the system store**, so interception manages two stores (item 47); the **ALPN order is a requirement** the obvious implementation gets wrong (item 48); use **EC leaves** (item 50); and **turning it off is wholly unmeasured** (item 51). | D-028 |
 | S8 | | | | | D-013, D-022 |
 | S9 | 2026-10-03 | **partial** — every budget met on the laptop, but the row asks about a **Pi** and there is none | Training 200 trees on 10k events: **3.5 ms** against a 60 s laptop / 4 min Pi budget (95.9 ms even with the subsample removed) — `sample_size = 256` means dataset size barely enters the cost. Scoring p99 **11.62 µs** against **50 µs**: a **4.3× margin**. RSS 5.0 MB of 100 MB. `sysupd_exfil` scores **−0.7309** (needs < −0.50); flagged rate 4.11% against 4.00% contamination. | **Training is a non-issue; scoring on a Pi is the real question** and 4–6× is exactly the Cortex-A72 ratio that flips it. Fixable with a dial the spec has: scoring is linear in trees (~46 ns each) and **detection quality is flat from 25 to 400 trees**, so 50 trees gives a 20× margin for no measurable loss (§3.1 item 43). Also: the training budget is ~5 orders of magnitude loose (item 44), and **`11-ml-engine` defines no feature vector at all** though the budget and the −0.50 criterion both depend on one (item 45). | — |
 | S11 | 2026-10-03 | **pass** — 6 of 6 checks on both kernels | **Route probing needs no capability at all**: with every capability dropped from the bounding set, UDP + `IP_RECVERR` traced **20 of 20** destinations, identically to root. Raw sockets correctly refused (`EPERM`). p95 **0.30 s** (6.1) / **0.61 s** (5.15) against a 10 s mark. Rate limit enforced (20 probes at 60/min took 19.3 s); **100 of 100 audit entries valid** with the `symbiot_self` label. | **Closes the `CAP_NET_RAW` gap S1 left open** — for the default `udp` method the keep-set needs nothing added (§3.1 item 38). But `routes.method = icmp` is **not portable** → **D-077**. And the pass mark measures the probe, not the wait: at the default 6 probes/min a destination waits **10 s** for its slot, and 300 destinations take **50 minutes** (items 39–40). D-045's privacy review is untouched. | D-045, **D-077** |
@@ -102,6 +103,7 @@ Raw numbers:
 - `10-discovery/results/spikes/S12-self-tamper.md` — code at `spikes/S12` c340fbe
 - `10-discovery/results/spikes/S11-route-probing.md` — code at `spikes/S11` 0f10ab1
 - `10-discovery/results/spikes/S9-isolation-forest.md` — code at `spikes/S9` 4743d5e
+- `10-discovery/results/spikes/S7-tls-inspection.md` — code at `spikes/S7` f9e6aed
 
 ### 3.1 Spec changes these spikes owe
 
@@ -413,12 +415,47 @@ their increment is pulled. Nothing below is a spec rewrite made on the side.
     per-event cost is higher than any figure in S9, and the 4.3× margin is
     optimistic. Measuring extraction is the first thing to add.
 
-### 3.2 The gap common to all ten: arm64, and now the disk
+**From S7 — `03-agent/09-traffic-and-privacy/tls-interception` and D-028**
+
+47. **Name both trust stores, and the removal path.** Browsers do **not** use the
+    system store: measured, the system store (`update-ca-certificates`) and the
+    NSS store (`certutil -d sql:…`, **per browser profile**) are independent with
+    different tooling. The spec must say both are in scope or that browsers are
+    out of scope for v1, say that the Agent writes into a user's browser profile
+    (an intrusive per-user act that needs D-028's human-only consent), and say
+    **how the CA is removed** when inspection is switched off.
+48. **Specify the ALPN rule — the obvious implementation is wrong.** An
+    intercepting proxy must negotiate ALPN **upstream first** and offer the client
+    only what upstream accepted. Doing it the other way round (offer `h2`, then
+    find upstream speaks `http/1.1`) relays HTTP/2 frames to an HTTP/1.1 server
+    and **every request fails with an empty reply**, looking like a server fault
+    rather than the proxy. This is in no spec and it cost a run to find.
+49. **D-028 needs a position on QUIC / HTTP/3.** Interception as designed
+    **cannot see QUIC at all** — it never sends CONNECT. The options are: block
+    UDP/443 so clients fall back to TCP (active interference with traffic the user
+    did not ask Symbiot to touch, and it breaks QUIC-only services); let QUIC pass
+    uninspected (the Deep Inspection Console then shows an incomplete picture and
+    must **say so**); or inspect QUIC, which is far larger than this spike.
+    **Recommend the second**, since it neither interferes nor misleads. Today the
+    decision is silent on the protocol carrying a large and growing share of
+    browser traffic.
+50. **Use EC leaves, and pre-generate a key pool.** First-visit latency is the
+    most visible cost of interception, and it is dominated by key generation:
+    **RSA-2048 237 ms against EC P-256 28 ms** for the same security level, an
+    8.5× reduction for a one-line change.
+51. **Turning interception off is wholly unmeasured.** This spike only turned it
+    on. Nothing verified that removing the CA from both stores restores the
+    previous state, that in-flight connections survive the switch, or that a
+    half-removed CA cannot linger. For a feature whose whole premise is opt-in,
+    **the off switch is as load-bearing as the on switch** — and a CA left behind
+    in a browser profile is a lasting weakening of that user's security.
+
+### 3.2 The gap common to all eleven: arm64, and now the disk
 
 The §1 rules name a Raspberry Pi 4 on aarch64 as real target hardware. **No
 spike has run on it**, because there is none on this machine: S1 has the
 arm64 binary and a run script ready, S2's `< 4%` Pi budget is unmeasured,
-S3, S10, S6, S5, S4, S12, S11 and S9 are x86_64 only, and S5's "30 fps floor on a Pi-class
+S3, S10, S6, S5, S4, S12, S11, S9 and S7 are x86_64 only, and S5's "30 fps floor on a Pi-class
 display" is unmeasured for the same reason. D-015 promises aarch64.
 
 S6 added a second hardware caveat of the same kind: the reference laptop's

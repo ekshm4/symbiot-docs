@@ -9,7 +9,7 @@ unusual in one plain sentence, and lets you act safely.
 
 | | |
 |---|---|
-| **Stage** | Discovery (`10-discovery/`). Of its three tracks only feasibility has moved, and it is now **answerable**: **10 of 12 spikes run** — S1, S3, S4, S10, S11, S12 pass; S2, S5, S6, S9 partial with written fixes (`FEASIBILITY-SPIKES.md` §3). Every spike the gate names is done. Charter-user interviews and the L0 prototype have **not started**, and neither has the viability track. |
+| **Stage** | Discovery (`10-discovery/`). Of its three tracks only feasibility has moved, and it is now **answerable**: **11 of 12 spikes run** — S1, S3, S4, S10, S11, S12 pass; S2, S5, S6, S7, S9 partial with written fixes. Only S8 is left, and it needs hardware this machine lacks (`FEASIBILITY-SPIKES.md` §3). Every spike the gate names is done. Charter-user interviews and the L0 prototype have **not started**, and neither has the viability track. |
 | **Next gate** | Validation gate (`10-discovery/VALIDATION-PLAN.md` §4, D-061). Feasibility is covered. **The value, usability and viability evidence is all still missing** — no charter users recruited, no prototype round run, no buyer interview — and the §1 pass marks are still **NEEDS EK**, which blocks starting. That, not the spikes, is the critical path. |
 | **Active increment** | none yet. Increment 0 starts after the gate (`20-increments/`) |
 | **v1** | increments 0 → 1 → 2: 68 specs, 421 of 945 behaviors. The rest waits in a ranked return queue. Nothing is deleted. |
@@ -171,7 +171,145 @@ symbiot-docs/
 │   │       ├── S4-blocking.md
 │   │       ├── S5-app-render.md
 │   │       ├── S6-sqlcipher.md
-│   │       └── S9-isolation-forest.md
+│   │       ├── S7-tls-inspection.md
+│   │       ├── S9-isolation-forest.md
+│   │       └── logs/
+│   │           ├── S1/
+│   │           │   ├── PROVENANCE.txt
+│   │           │   ├── debian12-dmesg.txt
+│   │           │   ├── debian12-facts.txt
+│   │           │   ├── debian12.txt
+│   │           │   ├── fedora44-dmesg.txt
+│   │           │   ├── fedora44-facts.txt
+│   │           │   ├── fedora44.txt
+│   │           │   ├── guest-s1-verify-debian-12.log
+│   │           │   ├── guest-s1-verify-ubuntu-2204.log
+│   │           │   ├── host-caps-only.txt
+│   │           │   ├── host-keepset.txt
+│   │           │   ├── host-kernel7.txt
+│   │           │   ├── ubuntu2204-dmesg.txt
+│   │           │   ├── ubuntu2204-facts.txt
+│   │           │   └── ubuntu2204.txt
+│   │           ├── S10/
+│   │           │   ├── PROVENANCE.txt
+│   │           │   ├── debian12-hardening-install-timing.txt
+│   │           │   ├── debian12-hardening-leftovers.txt
+│   │           │   ├── debian12-hardening-post-install.txt
+│   │           │   ├── debian12-hardening-uninstall.txt
+│   │           │   ├── debian12-install-timing.txt
+│   │           │   ├── debian12-leftovers.txt
+│   │           │   ├── debian12-post-install.txt
+│   │           │   ├── debian12-recheck-install-timing.txt
+│   │           │   ├── debian12-recheck-leftovers.txt
+│   │           │   ├── debian12-recheck-post-install.txt
+│   │           │   ├── debian12-recheck-uninstall.txt
+│   │           │   ├── debian12-uninstall.txt
+│   │           │   ├── fedora44-install-timing.txt
+│   │           │   ├── fedora44-leftovers.txt
+│   │           │   ├── fedora44-post-install.txt
+│   │           │   ├── fedora44-uninstall.txt
+│   │           │   ├── preflight-tests.txt
+│   │           │   ├── ubuntu2204-install-timing.txt
+│   │           │   ├── ubuntu2204-leftovers.txt
+│   │           │   ├── ubuntu2204-post-install.txt
+│   │           │   └── ubuntu2204-uninstall.txt
+│   │           ├── S11/
+│   │           │   ├── PROVENANCE.txt
+│   │           │   ├── environment.txt
+│   │           │   ├── guest-s11-debian-12.log
+│   │           │   ├── guest-s11-ubuntu-2204.log
+│   │           │   └── matrix-s11.jsonl
+│   │           ├── S12/
+│   │           │   ├── PROVENANCE.txt
+│   │           │   ├── environment.txt
+│   │           │   ├── guest-s12-debian-12.log
+│   │           │   ├── guest-s12-ubuntu-2204.log
+│   │           │   └── matrix-s12.jsonl
+│   │           ├── S2/
+│   │           │   ├── PROVENANCE.txt
+│   │           │   ├── bpf-stats-exec.txt
+│   │           │   ├── bpf-stats.txt
+│   │           │   ├── matrix-drain.txt
+│   │           │   ├── matrix-flood.txt
+│   │           │   ├── matrix-idle-normal.txt
+│   │           │   ├── matrix-nowakeup.txt
+│   │           │   └── matrix-rate-curve.txt
+│   │           ├── S3/
+│   │           │   ├── PROVENANCE.txt
+│   │           │   ├── s3-full.txt
+│   │           │   ├── s3-noprime.txt
+│   │           │   └── s3-prime.txt
+│   │           ├── S4/
+│   │           │   ├── PROVENANCE.txt
+│   │           │   ├── environment.txt
+│   │           │   ├── guest-s4-debian-12.log
+│   │           │   ├── guest-s4-ubuntu-2204.log
+│   │           │   └── matrix-s4.jsonl
+│   │           ├── S5/
+│   │           │   ├── PROVENANCE.txt
+│   │           │   ├── environment.txt
+│   │           │   ├── matrix-blink.jsonl
+│   │           │   ├── matrix-webkit.jsonl
+│   │           │   ├── mem-leak-90s.tsv
+│   │           │   ├── mem-sock-1000ep.tsv
+│   │           │   ├── mem-sock-150ep.tsv
+│   │           │   ├── mem-sock-2000ep.tsv
+│   │           │   ├── mem-sock-200eps.tsv
+│   │           │   ├── mem-sock-500ep-throt3.tsv
+│   │           │   ├── mem-sock-500ep-unthrot.tsv
+│   │           │   ├── mem-sock-emit1ms.tsv
+│   │           │   ├── mem-sock-emit50ms.tsv
+│   │           │   ├── mem-sock-nobundle.tsv
+│   │           │   ├── mem-sock-reduced.tsv
+│   │           │   ├── mem-synthetic-idle.tsv
+│   │           │   └── raw/
+│   │           │       ├── blink-first-run.txt
+│   │           │       ├── blink-idle-500ep.txt
+│   │           │       ├── blink-nobundle-500ep.txt
+│   │           │       ├── blink-reduced-500ep.txt
+│   │           │       ├── blink-throttled-3s-500ep.txt
+│   │           │       ├── blink-unthrottled-1000ep.txt
+│   │           │       ├── blink-unthrottled-150ep.txt
+│   │           │       ├── blink-unthrottled-500ep.txt
+│   │           │       ├── mock-agent-stderr.txt
+│   │           │       ├── webkit-leak-90s.txt
+│   │           │       ├── webkit-sock-1000ep.txt
+│   │           │       ├── webkit-sock-150ep.txt
+│   │           │       ├── webkit-sock-2000ep.txt
+│   │           │       ├── webkit-sock-200eps.txt
+│   │           │       ├── webkit-sock-500ep-throt3.txt
+│   │           │       ├── webkit-sock-500ep-unthrot.txt
+│   │           │       ├── webkit-sock-emit1ms.txt
+│   │           │       ├── webkit-sock-emit50ms.txt
+│   │           │       ├── webkit-sock-nobundle.txt
+│   │           │       ├── webkit-sock-reduced.txt
+│   │           │       └── webkit-synthetic-idle.txt
+│   │           ├── S6/
+│   │           │   ├── PROVENANCE.txt
+│   │           │   ├── all-summaries.jsonl
+│   │           │   ├── behaviour-checks.txt
+│   │           │   ├── crash-kill9.txt
+│   │           │   ├── environment.txt
+│   │           │   ├── matrix-amplification.txt
+│   │           │   ├── matrix-checkpoint.txt
+│   │           │   ├── matrix-cipher-cost.txt
+│   │           │   ├── matrix-ckpt-thread.txt
+│   │           │   ├── matrix-controls.txt
+│   │           │   ├── matrix-generator-cost.txt
+│   │           │   ├── matrix-throughput.txt
+│   │           │   ├── matrix-tmpfs-bracket.txt
+│   │           │   ├── trace-200.tsv
+│   │           │   └── wal-growth.txt
+│   │           ├── S7/
+│   │           │   ├── PROVENANCE.txt
+│   │           │   ├── environment.txt
+│   │           │   ├── guest-s7-debian-12.log
+│   │           │   └── matrix-s7.jsonl
+│   │           └── S9/
+│   │               ├── PROVENANCE.txt
+│   │               ├── environment.txt
+│   │               ├── matrix-s9.jsonl
+│   │               └── run-default.txt
 │   └── templates/
 │       ├── charter-agreement.md
 │       └── session-notes.md
