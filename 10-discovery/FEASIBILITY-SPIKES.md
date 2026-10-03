@@ -3,12 +3,13 @@
 **Status:** Draft v0 · 2026-10-01, results added 2026-10-03 · these are the
 only build work allowed before the scope freeze (D-061).
 
-**5 of 12 run** (§3): S1, S3 and S10 pass; S2 and S6 are partial. That covers
-F1–F3 + F10, the feasibility quarter of the validation gate
-(`10-discovery/VALIDATION-PLAN.md` §4). The F1–F12 pass mark in §1 of that file
-also wants **S5 and S6 to pass or have a written fix**: S6 has a written fix
-(§3.1 items 15–20, D-073, D-074) and S5 has not run, so the feasibility track is
-**not finished**.
+**6 of 12 run** (§3): S1, S3 and S10 pass; S2, S5 and S6 are partial. That
+covers F1–F3 + F10, the feasibility quarter of the validation gate
+(`10-discovery/VALIDATION-PLAN.md` §4), **and S5 and S6, which the F1–F12 pass
+mark in §1 of that file additionally wants to "pass or have a written fix".**
+Both have one (§3.1 items 15–26). On that reading the **feasibility track is
+now answerable**: S4 and S7–S9, S11, S12 remain unrun but none is named in a
+gate clause. What the track still lacks is hardware, not spikes — see §3.2.
 
 A spike is a small, time-boxed experiment that answers one question: **can
 we build this, with the time and skills we have?** It's not product code.
@@ -65,8 +66,8 @@ One row per spike when its time box ends. Raw numbers are copied verbatim
 from each spike branch into `10-discovery/results/spikes/`; the spike branch
 in the code repo is the source, those copies are not edited here.
 
-Five spikes have run (2026-10-03). **Each row is graded against its own pass
-mark in §2, not against "it worked."** Three pass, two are partial.
+Six spikes have run (2026-10-03). **Each row is graded against its own pass
+mark in §2, not against "it worked."** Three pass, three are partial.
 
 | # | Date | Result (pass / fail / partial) | Key numbers | Scope consequence | Decision touched |
 |---|------|-------------------------------|-------------|-------------------|------------------|
@@ -75,7 +76,7 @@ mark in §2, not against "it worked."** Three pass, two are partial.
 | S3 | 2026-10-03 | **pass** | **166 of 166** connections attributed, **0 wrong** (mark ≥ 99%, no wrong attributions). 100% on all four hard cases: `curl` loop, immediate-exit process, own network namespace, fork-without-exec. Two gaps found and fixed in-spike: `docker run --rm` cgroup resolution **1/5 → 5/5**; processes that exec'd before the agent started **0% → 100%**. | No decision. Attribution must be joined **in the kernel at connect time** — reading `/proc` when the event arrives fails exactly the cases this row exists to test. Four spec additions in §3.1. | — |
 | S10 | 2026-10-03 | **pass for the Agent**; the App package is not started | Clean install → protected in **8.9 s** (Debian 12), **12.9 s** (Ubuntu 22.04), **51.5 s** (Fedora 44) against a 120 s budget, **no prompts**; purge/erase leaves nothing on all three. Runtime capabilities match the documented keep-set exactly. `systemd-analyze` **7.9 EXPOSED**. | Found a would-be shipping bug: `symbiot status` cannot read its own state directory as a normal user → **D-071**. Unit hardening → **D-072**. Three more additions in §3.1. The row names the App `.deb`/AppImage too; that half is unanswered. | D-071, D-072 |
 | S4 | | | | | — |
-| S5 | | | | | D-003 |
+| S5 | 2026-10-03 | **partial** — frames and transport pass, memory misses | **58.8 fps (a 60 Hz vsync) in every configuration** — 1,000 ev/s, 500 endpoints, ~4,070 live arcs, bundling off, 2,000 endpoints, 90 s continuous. Globe **0.43–1.59 ms** and list **0.03–1.32 ms** of a 16.67 ms frame: **5.0–16.6% of the budget**. Transport over a real Unix socket: ~1,000 ev/s in ~1,700 batches, 0 inject failures. **Memory 357 MB PSS / 571 MB RSS at 1,000 ev/s against < 300 MB**; met only at idle (215 MB) and at S2's 200 ev/s rate (256 MB). | **Nothing threatens D-003** — the engine has ~6× the headroom it needs. But: measured in real WebKitGTK 2.52.6, **not in Tauri** (its `-dev` headers are absent here), so the memory figure must be re-taken under Tauri. Four consequences in §3.1 items 21–26, the first being that `agent-client` must not read the socket on the UI thread — doing so gave **1 frame in 25 s**. | D-003 (unchanged) |
 | S6 | 2026-10-03 | **partial** — the question answers yes, the "budget met" clause does not | SQLCipher sustains **4,981 ev/s, 0 drops, p99 21.9 ms** (budget 100 ms) and costs **no disk space**. But as specced, 5,000 ev/s collapses to **613/s with 16.5% shed**; without the ten indexes of `storage-api.md` §4 the same code does **4,798/s, 0 drops**. The default `wal_autocheckpoint` on the commit path costs **p99 439 ms at 200 ev/s**. Storage **1,261 B/event**. Behaviors 1, 2, 3, 8 pass. | **SQLCipher is not the obstacle; the mandated index set is** (14–23× WAL amplification; 44 points of core CPU even with I/O removed). Three budget lines cannot be met by tuning: the pipeline CPU budget vs encryption → **D-073**; the retention default (5 GB = **5.5 h**, not 30 days) → **D-074**; the index set itself is a contract change (§3.1). | D-073, D-074 |
 | S7 | | | | | D-028 |
 | S8 | | | | | D-013, D-022 |
@@ -90,6 +91,7 @@ Raw numbers:
 - `10-discovery/results/spikes/S3-attribution.md` — code at `spikes/S3` 015c396
 - `10-discovery/results/spikes/S10-install.md` — code at `spikes/S10` 3913f58
 - `10-discovery/results/spikes/S6-sqlcipher.md` — code at `spikes/S6` 72e6615
+- `10-discovery/results/spikes/S5-app-render.md` — code at `spikes/S5` 8c9f781
 
 ### 3.1 Spec changes these spikes owe
 
@@ -194,18 +196,70 @@ their increment is pulled. Nothing below is a spec rewrite made on the side.
     a real figure when the Pi exists; `PRAGMA kdf_iter` is tunable at a stated
     security cost.
 
-### 3.2 The gap common to all five: arm64, and now the disk
+**From S5 — `02-backend/01-agent-connections/agent-client`, `globe`, `event-stream-view`**
+
+21. **The socket must not be read on the UI thread, and events must reach the
+    webview in batches.** Nothing in `agent-client` says where the connection is
+    read, and the obvious reading gave **one frame in 25 seconds** while all
+    24,990 events arrived and were injected in 2 batches — the renderer was
+    never the bottleneck, the host was holding the thread. Specify: read on its
+    own thread or with async I/O, and hand events to the webview **on an
+    interval, never one message per event**, the interval configurable and
+    defaulted to ~16 ms. Measured: 1 ms batching (20,897 injections) costs
+    *more* than 50 ms (558).
+22. **`globe` behavior 7's 150-arc threshold and behavior 4's arc lifetime must
+    be specified together.** With the ~4 s lifetime, 150 arcs is reached at about
+    **38 connections/s**, so at S2's measured 200 ev/s there were **806
+    simultaneous arcs** and bundling was active in every run. The density ring
+    is the *normal* view and single flowing arcs are the quiet-machine case —
+    the reverse of how the two behaviors read. This is a design decision, not a
+    performance one: **H11/H7 in `VALIDATION-PLAN.md` expect the Globe to be the
+    "aha" moment**, so either the threshold rises (it can: bundling off cost only
+    0.64 ms more), or the lifetime shortens, or the ring is designed as the hero
+    state.
+23. **`event-stream-view` behavior 1 should say the throttle is for legibility,
+    not frames.** Rendering every event into the virtualized list costs 0.920 ms
+    against 0.234 ms throttled — both noise against 16.67 ms. Say so, or someone
+    will later "optimise" by raising `ui.event_rate_sec`. Separately, "at most one
+    row per `ui.event_rate_sec`" reads as one row per 3 seconds; if events *per*
+    second was meant, the name and the sentence disagree.
+24. **The S5 row's "App RSS < 300 MB" must name RSS or PSS, and be measured with
+    a webview in it.** WebKitGTK's three processes share heavily, so RSS double
+    counts: 571 MB RSS against 357 MB PSS for the same run. And **216 MB PSS is
+    the floor just to have a webview open** — 72% of the budget before the App
+    does anything. Either name PSS, or raise the number. *This is the third
+    budget in a row set without measuring its own floor, after S2's capture
+    budget and S6's pipeline budget (§3.1 items 4 and D-073).*
+25. **Performance checks on this view must measure work per frame, not fps.**
+    Frame delta is pinned by vsync: the first matrix read exactly 59.9 fps for
+    every configuration — 150 endpoints and 1,000, bundling on and off, idle and
+    1,000 ev/s — and was worthless. Per-frame draw cost against 16.67 ms is also
+    the only honest way to reason about a Pi without one.
+26. **The measured globe is simpler than the specced one.** It is canvas 2D with
+    a graticule stand-in, not WebGL with bundled Natural Earth coastlines, so the
+    real view strokes more paths per frame and **0.70 ms is optimistic**.
+    Re-measure with the real geometry before spending the headroom.
+
+### 3.2 The gap common to all six: arm64, and now the disk
 
 The §1 rules name a Raspberry Pi 4 on aarch64 as real target hardware. **No
 spike has run on it**, because there is none on this machine: S1 has the
 arm64 binary and a run script ready, S2's `< 4%` Pi budget is unmeasured,
-S3, S10 and S6 are x86_64 only. D-015 promises aarch64.
+S3, S10, S6 and S5 are x86_64 only, and S5's "30 fps floor on a Pi-class
+display" is unmeasured for the same reason. D-015 promises aarch64.
 
 S6 added a second hardware caveat of the same kind: the reference laptop's
 disk is a **5400 rpm HDD**, not an SSD, so every I/O figure in S6 is a floor.
 S6 brackets each one with a RAM-backed run so an SSD can be placed between
 the two, and the CPU verdict on the index set holds either way (69.3% → 64.5%).
 The §1 rules also name a 1–2 vCPU VPS, which no spike has used.
+
+S5 adds a third caveat of the same shape, and it is the one most worth closing:
+it measured the right **engine** (WebKitGTK 2.52.6) but not the right **host**,
+because Tauri's `-dev` headers are not installed on this machine. Its frame
+numbers should transfer; **its memory number should not**, and memory is the one
+budget it misses. Installing `libwebkit2gtk-4.1-dev` and re-running is a
+half-hour job and would settle it.
 
 This needs one of two things, and it is an owner call (**NEEDS EK**): supply
 a Pi 4, or drop aarch64 from D-015 for v1 and record it as a return-queue

@@ -241,8 +241,8 @@ unusual in one plain sentence, and lets you act safely.
 
 | | |
 |---|---|
-| **Stage** | Discovery (`10-discovery/`). Of its three tracks only feasibility has moved: **5 of 12 spikes run** — S1, S3, S10 pass, S2 and S6 partial (`FEASIBILITY-SPIKES.md` §3). Charter-user interviews and the L0 prototype have **not started**, and neither has the viability track. |
-| **Next gate** | Validation gate (`10-discovery/VALIDATION-PLAN.md` §4, D-061). The spikes cover its feasibility quarter; the value, usability and viability evidence is all still missing, and the §1 pass marks are still **NEEDS EK**. |
+| **Stage** | Discovery (`10-discovery/`). Of its three tracks only feasibility has moved, and it is now **answerable**: **6 of 12 spikes run** — S1, S3, S10 pass; S2, S5, S6 partial with written fixes (`FEASIBILITY-SPIKES.md` §3). Every spike the gate names is done. Charter-user interviews and the L0 prototype have **not started**, and neither has the viability track. |
+| **Next gate** | Validation gate (`10-discovery/VALIDATION-PLAN.md` §4, D-061). Feasibility is covered. **The value, usability and viability evidence is all still missing** — no charter users recruited, no prototype round run, no buyer interview — and the §1 pass marks are still **NEEDS EK**, which blocks starting. That, not the spikes, is the critical path. |
 | **Active increment** | none yet. Increment 0 starts after the gate (`20-increments/`) |
 | **v1** | increments 0 → 1 → 2: {V1_SPECS} specs, {V1_B} of {total_b} behaviors. The rest waits in a ranked return queue. Nothing is deleted. |
 | **Build order** | inside every increment: frontend → backend → agent → integration (D-063) |
