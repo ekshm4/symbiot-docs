@@ -71,7 +71,7 @@ mark in §2, not against "it worked."** Six pass, four are partial.
 
 | # | Date | Result (pass / fail / partial) | Key numbers | Scope consequence | Decision touched |
 |---|------|-------------------------------|-------------|-------------------|------------------|
-| S1 | 2026-10-03 | **pass** — 4 of 5 platforms, mark is ≥ 4 of 5 | All four probes load, attach and emit on 5.15, 6.1, 6.19 and 7.0. Load+attach 27–92 ms. BTF present and large on every image. **No verifier or BPF message in `dmesg` anywhere**, including 5.15. The premise (verifier limits below 6.12) did not reproduce. | D-015 needs **no change for x86_64**. Its **arm64 promise rests on nothing** and **Arch is claimed but untested**. `CAP_DAC_READ_SEARCH` is the load-bearing capability — see §3.1. | D-015 |
+| S1 | 2026-10-03 (reproduced same day) | **pass** — 4 of 5 platforms, mark is ≥ 4 of 5 | All four probes load, attach and emit on 5.15, 6.1, 6.19 and 7.0. Load+attach 27–92 ms (±20–30% between runs — read as tens of ms). BTF present and large on every image. **No verifier rejection or BPF error in `dmesg` anywhere**, including 5.15 — corrected from "no BPF message at all", which was too strong. The premise (verifier limits below 6.12) did not reproduce. | D-015 needs **no change for x86_64**. Its **arm64 promise rests on nothing** and **Arch is claimed but untested**. `CAP_DAC_READ_SEARCH` is the load-bearing capability — see §3.1. | D-015 |
 | S2 | 2026-10-03 | **partial** — laptop pass, Pi not run | Normal (~200 ev/s): **1.02%** of one core (budget 1.5%), p50 121 µs, p99 149 µs (budget 20 ms), RSS **13.7 MB** (budget 40 MB). Flood 50k/s for 10 s: 5.7% of one core, **zero drops**, recovery **652 ms** (budget 5 s). | The budget stands, but it is **not checkable as written**: per-event cost varies **6.6×** with event rate, so the spec must name a reference rate. Four additions in §3.1. The pass mark says "laptop **and** Pi"; the Pi half is unrun, so this row cannot read pass. | — |
 | S3 | 2026-10-03 | **pass** | **166 of 166** connections attributed, **0 wrong** (mark ≥ 99%, no wrong attributions). 100% on all four hard cases: `curl` loop, immediate-exit process, own network namespace, fork-without-exec. Two gaps found and fixed in-spike: `docker run --rm` cgroup resolution **1/5 → 5/5**; processes that exec'd before the agent started **0% → 100%**. | No decision. Attribution must be joined **in the kernel at connect time** — reading `/proc` when the event arrives fails exactly the cases this row exists to test. Four spec additions in §3.1. | — |
 | S10 | 2026-10-03 | **pass for the Agent**; the App package is not started | Clean install → protected in **8.9 s** (Debian 12), **12.9 s** (Ubuntu 22.04), **51.5 s** (Fedora 44) against a 120 s budget, **no prompts**; purge/erase leaves nothing on all three. Runtime capabilities match the documented keep-set exactly. `systemd-analyze` **7.9 EXPOSED**. | Found a would-be shipping bug: `symbiot status` cannot read its own state directory as a normal user → **D-071**. Unit hardening → **D-072**. Three more additions in §3.1. The row names the App `.deb`/AppImage too; that half is unanswered. | D-071, D-072 |
@@ -86,7 +86,7 @@ mark in §2, not against "it worked."** Six pass, four are partial.
 
 Raw numbers:
 
-- `10-discovery/results/spikes/S1-ebpf-load.md` — code at `spikes/S1` 5f988ec
+- `10-discovery/results/spikes/S1-ebpf-load.md` — code at `spikes/S1` 966a1d6 (reproduced; see its §6)
 - `10-discovery/results/spikes/S2-capture-budget.md` — code at `spikes/S2` 876da9f
 - `10-discovery/results/spikes/S3-attribution.md` — code at `spikes/S3` 015c396
 - `10-discovery/results/spikes/S10-install.md` — code at `spikes/S10` 3913f58
@@ -274,10 +274,18 @@ their increment is pulled. Nothing below is a spec rewrite made on the side.
     reopening is unmeasured and is what the user will judge the feature on.
 32. **The guest harness is committed now** (`spikes/S4/run-guest.sh`): a qcow2
     overlay per run, an `xorriso` NoCloud seed, user-mode networking, no host
-    root. **The equivalent harness for S1 and S10 was never committed**, so those
-    two results cannot be reproduced as their write-ups describe. Re-running them
-    against this harness would restore that, and it is the cheapest way to close
-    the gap.
+    root. It was missing for S1 and S10, whose own harness lived in a session
+    scratchpad, so neither result could be reproduced as its write-up describes.
+    **S1 is now reproduced against it** (2026-10-03): 4 of 4 probes attach with
+    `pass: true` on both cached x86_64 images, and the **BTF sizes match the
+    recorded values to the byte**, confirming the same kernels. Two things came
+    out of re-running it: `load+attach` varies 20–30% between runs, so S1's
+    figures are "tens of milliseconds" rather than precise; and S1's claim of "no
+    BPF or verifier messages at all" **was too strong** — Debian 12 prints three
+    benign informational BPF lines at boot, and the claim that holds is *no
+    verifier rejection or BPF error* (0 on both images). S1's §6 records the
+    correction. **S10 is still unreproduced**, and Fedora 44 was not re-run for
+    S1.
 
 **From S12 — `03-agent/01-runtime/self-protection` and the trust docs**
 
