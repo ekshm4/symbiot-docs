@@ -1,0 +1,5 @@
+Raw measurement logs for spike S10, copied verbatim from the symbiot code repo,
+branch spikes/S10, commit 3913f58, path spikes/S10/logs/.
+
+The spike branch is the source. Do not edit these here — regenerate by re-running
+the spike (see 10-discovery/results/spikes/S10-*.md -> How to reproduce) and re-copying.

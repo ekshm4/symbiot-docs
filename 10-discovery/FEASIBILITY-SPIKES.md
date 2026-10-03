@@ -84,6 +84,12 @@ mark in §2, not against "it worked."** Six pass, four are partial.
 | S11 | 2026-10-03 | **pass** — 6 of 6 checks on both kernels | **Route probing needs no capability at all**: with every capability dropped from the bounding set, UDP + `IP_RECVERR` traced **20 of 20** destinations, identically to root. Raw sockets correctly refused (`EPERM`). p95 **0.30 s** (6.1) / **0.61 s** (5.15) against a 10 s mark. Rate limit enforced (20 probes at 60/min took 19.3 s); **100 of 100 audit entries valid** with the `symbiot_self` label. | **Closes the `CAP_NET_RAW` gap S1 left open** — for the default `udp` method the keep-set needs nothing added (§3.1 item 38). But `routes.method = icmp` is **not portable** → **D-077**. And the pass mark measures the probe, not the wait: at the default 6 probes/min a destination waits **10 s** for its slot, and 300 destinations take **50 minutes** (items 39–40). D-045's privacy review is untouched. | D-045, **D-077** |
 | S12 | 2026-10-03 | **pass** — 7 of 7 checks on both kernels, plus **five recorded limits** | **Root cannot silently remove the probes**: `bpftool link detach` on each of the four perf_event links returns **"Operation not supported"**, and disabling the tracefs event does nothing (aya attaches via `perf_event_open`). Config edits and binary replacement emit `self_tamper` within 2 s; `kill -9` leaves no clean marker so the next start is tagged `unclean_stop`. | Blinding Symbiot means **stopping** it, and that is recorded — a defensible promise for the trust docs (§4.4). But five limits must be *stated*: root can destroy the local evidence; **behavior 2 is not implementable as written** (ptrace stops the target, so a check inside it never runs — §3.1 item 33); behavior 1 cannot name the actor by polling; **SIGSTOP blinds it for a window no behavior covers** (item 35); and ETXTBSY, not Symbiot, blocks in-place binary patching. | — |
 
+Raw numbers. Each write-up below is a verbatim copy of its spike's
+`RESULT.md`, and the **raw measurement logs every figure in it comes from** are
+under `10-discovery/results/spikes/logs/<spike>/`, also copied verbatim, each
+with a `PROVENANCE.txt` naming the branch and commit it came from. The spike
+branch in the code repo is the source; neither copy is edited here.
+
 Raw numbers:
 
 - `10-discovery/results/spikes/S1-ebpf-load.md` — code at `spikes/S1` 966a1d6 (reproduced; see its §6)
