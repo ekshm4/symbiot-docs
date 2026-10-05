@@ -1,5 +1,5 @@
 Raw measurement logs for spike S6, copied verbatim from the symbiot code repo,
-branch spikes/S6, commit 72e6615, path spikes/S6/logs/.
+branch spikes/S6, commit 5236081, path spikes/S6/logs/.
 
 The spike branch is the source. Do not edit these here — regenerate by re-running
 the spike (see 10-discovery/results/spikes/S6-*.md -> How to reproduce) and re-copying.
