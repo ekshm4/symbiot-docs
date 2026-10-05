@@ -597,8 +597,10 @@ the two, and the CPU verdict on the index set holds either way (69.3% → 64.5%)
 The §1 rules also name a 1–2 vCPU VPS, which no spike has used.
 
 **S9 is where this gap stops being a caveat and becomes the answer.** Its one
-at-risk budget — scoring at 4.3× margin — flips to a fail at the 4–6× slowdown a
-Cortex-A72 is commonly measured at, so "can it run on a Pi" is genuinely
+at-risk budget — scoring at **3.34×** margin once feature extraction is included
+(item 58; 4.3× for tree traversal alone) — **sits below** the 4–6× slowdown a
+Cortex-A72 is commonly measured at, so on the measured figure a Pi would more
+likely than not **miss** the budget. "Can it run on a Pi" is genuinely
 unanswered rather than merely unconfirmed. One cross-compiled binary and a few
 minutes on real hardware settles it, and `spikes/S1/build.sh` already has the
 aarch64 recipe.
