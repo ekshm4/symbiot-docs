@@ -107,7 +107,7 @@ Raw numbers:
 - `10-discovery/results/spikes/S12-self-tamper.md` — code at `spikes/S12` c340fbe
 - `10-discovery/results/spikes/S11-route-probing.md` — code at `spikes/S11` 0f10ab1
 - `10-discovery/results/spikes/S9-isolation-forest.md` — code at `spikes/S9` bdbfaa2
-- `10-discovery/results/spikes/S7-tls-inspection.md` — code at `spikes/S7` 93d40bb (Chrome arm added; see its §2.5)
+- `10-discovery/results/spikes/S7-tls-inspection.md` — code at `spikes/S7` 8b3f651 (Chrome arm added; see its §2.5)
 - `10-discovery/results/spikes/S8-local-llm.md` — code at `spikes/S8` d1c9641
 
 ### 3.1 Spec changes these spikes owe
