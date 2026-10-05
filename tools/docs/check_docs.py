@@ -323,7 +323,12 @@ if feas:
                             f"{len(pass_set)} pass / {len(part_set)} partial "
                             f"('{m.group(0).strip()}')")
 
-needs = sum(read(rel).count("NEEDS EK") for rel in md_files())
+# Generated reports under 90-operations/reports/ ENUMERATE the markers (Ops Agent
+# T4), so counting their text would inflate the very number they report -- the
+# first digest pushed the total from 31 to 35 by quoting it. A report about the
+# markers must not change the marker count.
+needs = sum(read(rel).count("NEEDS EK") for rel in md_files()
+            if not rel.startswith("90-operations/reports/"))
 placed_n = sum(len(v) for v in placed.values())
 print(f"specs: {spec_count} | behaviors placed: {placed_n} | decisions: {len(known)} | open NEEDS EK markers: {needs}")
 if problems:
