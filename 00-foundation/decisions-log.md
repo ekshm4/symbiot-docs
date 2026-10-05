@@ -759,6 +759,45 @@ promise, so neither is a silent spec edit.
   needs its own decision. Evidence:
   `10-discovery/results/spikes/S11-route-probing.md` §2.1 and §4.2.
 
+### D-078 — Does the gate's F2 clause require the Pi, or does S2's laptop result satisfy it?
+- **Status:** Proposed · 2026-10-05
+- **Decision needed:** `VALIDATION-PLAN.md` §1's F1–F12 pass mark says "S1, S2,
+  S3 and S10 **pass**", and §4's Pass row requires "F1–F3 + F10 pass". S2 is
+  graded **partial** in `10-discovery/FEASIBILITY-SPIKES.md` §3 — the laptop half
+  passes, the Pi half is unrun because there is no Pi. **So the feasibility
+  quarter of the gate is not met as written.** Ek picks one:
+  (a) **Hold the gate** until a Raspberry Pi 4 exists and S2's Pi half runs —
+      F2 then passes or fails on evidence;
+  (b) **Accept the laptop-only result as satisfying F2**, recording here why
+      laptop evidence is enough for the gate and that arm64 moves to a named
+      pre-release risk instead;
+  (c) **Narrow the clause** to the platform actually tested, i.e. the gate
+      speaks for x86_64 only and arm64 is out of scope until v1.1.
+- **Why this is a decision and not an edit:** §1 ends "Never move a pass mark
+  after seeing the result." The results are in, so **rewording "S2 passes" into
+  "S2 passes on the laptop" is exactly the move that rule forbids** — it would
+  convert a missed mark into a met one after the fact. The only legitimate routes
+  are to satisfy the mark, or to decide against it in the open and say so. Note
+  also that S2 cannot borrow the mark's own escape hatch: the "pass **or have a
+  written fix**" allowance is granted to S5 and S6 only, while S2 is required to
+  pass outright.
+- **What is actually at stake:** not whether the capture layer works — it does,
+  comfortably (1.02% of one core against a 1.5% budget, p99 149 µs against
+  20 ms, zero drops under a 50k/s flood). What is unmeasured is the **same code
+  on a Cortex-A72**, and S9 is the reason that is not a formality: its scoring
+  budget has a **3.34× margin** against a slowdown commonly measured at
+  **4–6×**, so a Pi is the one platform where a measured pass is known to be
+  able to flip. D-015 promises aarch64.
+- **Consequences:** `10-discovery/VALIDATION-PLAN.md` §1 and §4 (unedited until
+  this is decided); the claim in `FEASIBILITY-SPIKES.md` §3 that the spikes
+  "cover F1–F3 + F10"; and the stage line in `README.md`. Under (a) the gate
+  cannot be declared on feasibility and D-061's scope freeze waits on hardware.
+  Under (b) or (c) the gate can proceed, and `§3.2`'s arm64 gap becomes a release
+  risk that must appear in `99-integration/release-checklist` rather than a
+  discovery gap. Evidence:
+  `10-discovery/results/spikes/S2-capture-budget.md`,
+  `10-discovery/results/spikes/S9-isolation-forest.md` §6.
+
 ## Rejected or deferred
 
 ### D-048 — Central manager, fleet management and clustering

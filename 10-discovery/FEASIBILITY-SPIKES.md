@@ -5,14 +5,24 @@
 (D-061).
 
 **12 of 12 run** (§3): S1, S3, S4, S10, S11 and S12 pass; S2, S5, S6, S7, S8 and
-S9 are partial. That covers F1–F3 + F10, the feasibility quarter of the
-validation gate (`10-discovery/VALIDATION-PLAN.md` §4), **and S5 and S6, which
-the F1–F12 pass mark in §1 of that file additionally wants to "pass or have a
-written fix".** Both have one (§3.1 items 15–26). On that reading the
-**feasibility track is now answerable**: S4, S7–S9, S11 and S12 are all run, and
-none of them is named in a gate clause — including S7, whose one unmet clause
-(Chrome, §3) touches no gate. What the track still lacks is hardware, not
-spikes — see §3.2.
+S9 are partial. Every spike the gate names has been **run**, and S5 and S6 carry
+the written fixes the F1–F12 mark allows them (§3.1 items 15–26).
+
+**But the feasibility quarter of the gate is not met as written, and the one
+clause that misses is F2.** `10-discovery/VALIDATION-PLAN.md` §1 requires "S1,
+S2, S3 and S10 **pass**" and §4's Pass row requires "F1–F3 + F10 pass". S2 is
+**partial** — its own mark says "laptop and Pi", the laptop half passes
+comfortably and the Pi half is unrun because there is no Pi. S2 cannot borrow the
+"pass **or have a written fix**" allowance either: that is granted to S5 and S6
+only. And §1 ends "Never move a pass mark after seeing the result", so the gap
+**cannot be closed by rewording the mark** now that the results are in — doing
+that would turn a missed mark into a met one after the fact. It needs a decision
+in the open: **D-078** sets out the three ways Ek can resolve it.
+
+Nothing else is blocked. S4, S7–S9, S11 and S12 are all run and **none is named
+in a gate clause** — including S7, whose one unmet clause (Chrome, §3) touches no
+gate. So what the track lacks is **one piece of hardware and one decision**, not
+more spikes — see §3.2 and D-078.
 
 A spike is a small, time-boxed experiment that answers one question: **can
 we build this, with the time and skills we have?** It's not product code.

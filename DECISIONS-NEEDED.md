@@ -2,7 +2,7 @@
 
 A section cannot be handed to a build agent while it relies on a Proposed decision (`00-foundation/definition-of-ready.md`). Accept, amend or reject each one below in `00-foundation/decisions-log.md`.
 
-**7 Proposed decisions.** New ones from the rebuild are marked.
+**8 Proposed decisions.** New ones from the rebuild are marked.
 
 | Decision | Title | Blocks (sections and specs that rely on it) |
 |---|---|---|
@@ -13,6 +13,7 @@ A section cannot be handed to a build agent while it relies on a Proposed decisi
 | D-075 | Blocking a program, not only an address | — |
 | D-076 | What a blocked connection looks like to the application | — |
 | D-077 | Drop `routes.method = icmp`; route probing is UDP only | — |
+| D-078 | Does the gate's F2 clause require the Pi, or does S2's laptop result satisfy it? | — |
 
 ## Settled in the rebuild
 

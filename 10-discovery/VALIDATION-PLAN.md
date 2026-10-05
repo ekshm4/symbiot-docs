@@ -31,6 +31,16 @@ starts. Never move a pass mark after seeing the result.
 | **H12** | value | The message makes targeted visitors sign up | waitlist page | ≥ 10% of targeted visitors join (§3) |
 | **F1–F12** | feasibility | the spikes S1–S12 | `FEASIBILITY-SPIKES.md` | S1, S2, S3 and S10 pass. S5 and S6 pass or have a written fix. |
 
+**Status of F1–F12 as of 2026-10-05 — the mark above is unchanged and must stay
+that way.** All twelve spikes have run. S1, S3 and S10 pass; S5 and S6 have the
+written fixes this mark allows them. **F2 does not pass:** S2 is graded partial
+in `FEASIBILITY-SPIKES.md` §3 because its own mark names "laptop and Pi" and
+there is no Pi — the laptop half passes comfortably. The "or have a written fix"
+allowance is granted to S5 and S6 only, so S2 cannot use it. **The mark is
+therefore not met, and this note does not move it** — see the rule above. The
+open decision is **D-078**: hold the gate for a Pi, accept the laptop-only
+result on the record, or narrow the clause to x86_64.
+
 ## 2. Timeline (6–8 weeks; NEEDS EK: start date and hours per week)
 
 | Week | Value / usability | Feasibility | Viability |
