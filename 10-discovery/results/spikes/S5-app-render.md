@@ -1,4 +1,4 @@
-<!-- Copied verbatim from the symbiot code repo, branch spikes/S5, commit 8c9f781, path spikes/S5/RESULT.md. Do not edit here; the spike branch is the source. -->
+<!-- Copied verbatim from the symbiot code repo, branch spikes/S5, commit 36d7de8, path spikes/S5/RESULT.md. Do not edit here; the spike branch is the source. -->
 
 # S5 — Can the Tauri App render the live stream and the Globe smoothly from the Unix socket?
 

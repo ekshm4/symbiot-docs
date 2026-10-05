@@ -14,6 +14,15 @@ Checks:
   7. every behavior of every spec is placed exactly once: in one increment
      (20-increments/*/INCREMENT.md) or one return-queue group (RETURN-QUEUE.md)
   8. every prompt in prompts/ starts with Serves / Inputs / Outputs / Gate
+  9. the spike results layer agrees with itself: every spike graded in
+     FEASIBILITY-SPIKES.md §3 has a write-up copy and a logs/<spike>/ directory
+     with a PROVENANCE.txt, and the commit named in §3, in the copy's header and
+     in PROVENANCE.txt is the SAME commit (these drifted twice: S7's verdict and
+     S5's pointer)
+ 10. §3.1's numbered spec changes are contiguous with no duplicates, and every
+     "item N" reference in the file resolves to one that exists
+ 11. the pass/partial tally written in prose matches the §3 table it describes,
+     in FEASIBILITY-SPIKES.md and in README.md
 It also reports (not a failure) how many NEEDS EK markers are open.
 Used by the Ops Agent tasks T2 and T3 (90-operations/OPS-AGENT.md).
 """
@@ -188,6 +197,131 @@ if os.path.isdir(pdir):
                 for label in ("**Serves:**", "**Inputs:**", "**Outputs:**", "**Gate:**"):
                     if label not in head:
                         problems.append(f"{rel}: missing {label} in its header")
+
+# ---------------------------------------------------------------- 9, 10, 11
+# The results layer. These exist because every defect found in it so far was a
+# statement that had stopped matching the table or the file beside it, which no
+# other check looks at: a verdict left at "pass" in three files after a later
+# arm failed, and a commit pointer left behind when a spike gained a commit.
+FEAS = "10-discovery/FEASIBILITY-SPIKES.md"
+feas = read(FEAS)
+if feas:
+    # 9. one commit per spike, named identically in all three places
+    pointers = dict(
+        (m.group(2), (m.group(1), m.group(3)))
+        for m in re.finditer(
+            r'results/spikes/(S(\d+)-[a-z0-9-]+\.md)` — code at `spikes/S\2` ([0-9a-f]{7,})',
+            feas)
+    )
+    graded = set(re.findall(r'^\| S(\d+) \| [^|]*\| \*\*(?:pass|partial|fail)', feas, re.M))
+    for sp in sorted(graded, key=int):
+        if sp not in pointers:
+            problems.append(f"{FEAS}: S{sp} is graded in §3 but has no raw-numbers pointer")
+            continue
+        fname, phash = pointers[sp]
+        where = {"§3 pointer": phash}
+
+        rel = "10-discovery/results/spikes/" + fname
+        head = read(rel).split("\n", 1)[0]
+        if not head:
+            problems.append(f"{rel}: write-up copy for S{sp} is missing or empty")
+        else:
+            m = re.search(r'branch spikes/(S\d+), commit ([0-9a-f]{7,})', head)
+            if not m:
+                problems.append(f"{rel}: first line does not name the source branch and commit")
+            else:
+                if m.group(1) != "S" + sp:
+                    problems.append(f"{rel}: header names branch {m.group(1)}, expected spikes/S{sp}")
+                where["copy header"] = m.group(2)
+
+        prov = f"10-discovery/results/spikes/logs/S{sp}/PROVENANCE.txt"
+        if not os.path.exists(os.path.join(ROOT, prov)):
+            problems.append(f"{prov}: missing (S{sp}'s raw logs have no provenance)")
+        else:
+            m = re.search(r'commit ([0-9a-f]{7,})', read(prov))
+            if not m:
+                problems.append(f"{prov}: names no commit")
+            else:
+                where["log PROVENANCE"] = m.group(1)
+
+        if len(set(where.values())) > 1:
+            detail = ", ".join(f"{k}={v}" for k, v in sorted(where.items()))
+            problems.append(f"S{sp}: the source commit differs between places -> {detail}")
+
+    # 10. §3.1 item numbering, and references into it
+    items = [int(m.group(1)) for m in re.finditer(r'^(\d+)\. ', feas, re.M)]
+    if items:
+        for i in sorted({i for i in items if items.count(i) > 1}):
+            problems.append(f"{FEAS}: §3.1 item {i} is numbered twice")
+        for i in range(1, max(items) + 1):
+            if i not in items:
+                problems.append(f"{FEAS}: §3.1 item numbering skips {i}")
+        known_items = set(items)
+        # Check the endpoints a reference names, rather than expanding the
+        # range: capping the expansion to keep it cheap is exactly how a
+        # reference to 'items 15-99' passed while 56-99 did not exist.
+        for m in re.finditer(r'items? \*{0,2}(\d+)\*{0,2}(?:\s*[–-]\s*\*{0,2}(\d+)\*{0,2})?', feas):
+            named = [int(m.group(1))]
+            if m.group(2):
+                named.append(int(m.group(2)))
+            for i in named:
+                if i not in known_items:
+                    problems.append(f"{FEAS}: reference to item {i} ('{m.group(0).strip()}') but there is no such item")
+            if len(named) == 2 and named[1] < named[0]:
+                problems.append(f"{FEAS}: reference '{m.group(0).strip()}' runs backwards")
+
+    # 11. a prose tally has to match the table it describes
+    table = re.findall(r'^\| S(\d+) \| [^|]*\| \*\*(pass|partial|fail)', feas, re.M)
+    if table:
+        n_pass = sum(1 for _, v in table if v == "pass")
+        n_part = sum(1 for _, v in table if v == "partial")
+        words = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6,
+                 "seven": 7, "eight": 8, "nine": 9, "ten": 10, "eleven": 11, "twelve": 12}
+        def num(t):
+            t = t.lower().strip("*")
+            return words.get(t, int(t) if t.isdigit() else None)
+        pass_set = {s_ for s_, v in table if v == "pass"}
+        part_set = {s_ for s_, v in table if v == "partial"}
+        words = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6,
+                 "seven": 7, "eight": 8, "nine": 9, "ten": 10, "eleven": 11, "twelve": 12}
+
+        def _num(t):
+            t = t.lower().strip("*")
+            return words.get(t, int(t) if t.isdigit() else None)
+
+        def _fmt(x):
+            return ", ".join("S" + n for n in sorted(x, key=int)) or "none"
+
+        # A tally is written either as counts ("six pass, six are partial") or as
+        # the spike ids themselves ("S1, S3 ... pass; S2, S5 ... partial"), and it
+        # wraps across lines, so scan SENTENCES of whitespace-normalised text
+        # rather than lines. The id form is what README uses, and comparing sets
+        # catches a spike listed on the wrong side, not just a wrong total.
+        for rel in (FEAS, "README.md"):
+            flat = re.sub(r"\s+", " ", read(rel))
+            for sent in re.split(r"(?<=[.|])\s", flat):
+                lo = sent.lower()
+                ip, iq = lo.find(" pass"), lo.find("partial")
+                if ip < 0 or iq < 0 or ip >= iq:
+                    continue
+                said_pass = set(re.findall(r"\bS(\d+)\b", sent[:ip]))
+                said_part = set(re.findall(r"\bS(\d+)\b", sent[ip:iq]))
+                if said_pass and said_part:
+                    if said_pass != pass_set or said_part != part_set:
+                        problems.append(
+                            f"{rel}: a tally lists {_fmt(said_pass)} as pass and "
+                            f"{_fmt(said_part)} as partial, but §3 grades "
+                            f"{_fmt(pass_set)} pass and {_fmt(part_set)} partial")
+                    continue
+                m = re.search(r"\*{0,2}(\w+)\*{0,2} pass(?:es)?[,;] \*{0,2}(\w+)\*{0,2}"
+                              r" (?:are |is )?partial", sent)
+                if m:
+                    a, b = _num(m.group(1)), _num(m.group(2))
+                    if a is not None and b is not None and (a, b) != (len(pass_set), len(part_set)):
+                        problems.append(
+                            f"{rel}: prose says {a} pass / {b} partial but §3 grades "
+                            f"{len(pass_set)} pass / {len(part_set)} partial "
+                            f"('{m.group(0).strip()}')")
 
 needs = sum(read(rel).count("NEEDS EK") for rel in md_files())
 placed_n = sum(len(v) for v in placed.values())

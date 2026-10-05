@@ -160,6 +160,13 @@ backend → agent → integration.
 - Every behavior number an increment pulls exists in that spec.
 - No spec in the active increment depends on a Proposed decision.
 - Every prompt in `prompts/` names its inputs, outputs and gate.
+- The spike results layer agrees with itself: the commit a spike's results come
+  from is the same in `10-discovery/FEASIBILITY-SPIKES.md` §3, in the write-up
+  copy's header and in its `logs/<spike>/PROVENANCE.txt`; §3.1's numbered spec
+  changes are contiguous and every "item N" reference resolves; and any prose
+  pass/partial tally matches the §3 table it describes. Added 2026-10-05 after
+  two drifts of exactly this kind: S7 was graded pass in three files for a day
+  after its Chrome arm failed, and S5's pointer stayed on a superseded commit.
 - The current checks still pass: paths, behaviors vs tests, decision IDs,
   sections, fixtures.
 

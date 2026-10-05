@@ -70,7 +70,7 @@ from each spike branch into `10-discovery/results/spikes/`; the spike branch
 in the code repo is the source, those copies are not edited here.
 
 **All twelve spikes have run** (2026-10-03). **Each row is graded against its own
-pass mark in §2, not against "it worked."** Seven pass, five are partial. Nothing
+pass mark in §2, not against "it worked."** Six pass, six are partial. Nothing
 is unrun; what remains unanswered is named in §3.2 and needs hardware or a
 decision, not another spike.
 
@@ -102,7 +102,7 @@ Raw numbers:
 - `10-discovery/results/spikes/S3-attribution.md` — code at `spikes/S3` 015c396
 - `10-discovery/results/spikes/S10-install.md` — code at `spikes/S10` 0054640 (reproduced; see its §6)
 - `10-discovery/results/spikes/S6-sqlcipher.md` — code at `spikes/S6` 72e6615
-- `10-discovery/results/spikes/S5-app-render.md` — code at `spikes/S5` 8c9f781
+- `10-discovery/results/spikes/S5-app-render.md` — code at `spikes/S5` 36d7de8
 - `10-discovery/results/spikes/S4-blocking.md` — code at `spikes/S4` 124f606
 - `10-discovery/results/spikes/S12-self-tamper.md` — code at `spikes/S12` c340fbe
 - `10-discovery/results/spikes/S11-route-probing.md` — code at `spikes/S11` 0f10ab1
