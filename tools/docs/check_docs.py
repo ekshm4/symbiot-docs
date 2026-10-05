@@ -248,8 +248,13 @@ if feas:
             detail = ", ".join(f"{k}={v}" for k, v in sorted(where.items()))
             problems.append(f"S{sp}: the source commit differs between places -> {detail}")
 
-    # 10. §3.1 item numbering, and references into it
-    items = [int(m.group(1)) for m in re.finditer(r'^(\d+)\. ', feas, re.M)]
+    # 10. §3.1 item numbering, and references into it.
+    # Scope the numbering scan to §3.1 itself. Scanning the whole file happens to
+    # work only while §3.1 holds the file's only numbered list; any ordinary 1-2-3
+    # list added elsewhere would merge into it and report invented gaps.
+    m31 = re.search(r'^### 3\.1 .*?(?=^### |^## )', feas, re.M | re.S)
+    sec31 = m31.group(0) if m31 else ""
+    items = [int(m.group(1)) for m in re.finditer(r'^(\d+)\. ', sec31, re.M)]
     if items:
         for i in sorted({i for i in items if items.count(i) > 1}):
             problems.append(f"{FEAS}: §3.1 item {i} is numbered twice")
