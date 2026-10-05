@@ -1,15 +1,18 @@
 # Feasibility Spikes
 
-**Status:** Draft v0 · 2026-10-01, results added 2026-10-03 · these are the
-only build work allowed before the scope freeze (D-061).
+**Status:** Draft v0 · 2026-10-01, results added 2026-10-03, S7's Chrome arm
+2026-10-04 · these are the only build work allowed before the scope freeze
+(D-061).
 
-**12 of 12 run** (§3): S1, S3, S4, S7, S10, S11 and S12 pass; S2, S5, S6, S8 and S9 are partial. That
-covers F1–F3 + F10, the feasibility quarter of the validation gate
-(`10-discovery/VALIDATION-PLAN.md` §4), **and S5 and S6, which the F1–F12 pass
-mark in §1 of that file additionally wants to "pass or have a written fix".**
-Both have one (§3.1 items 15–26). On that reading the **feasibility track is
-now answerable**: S4 and S7–S9, S11, S12 remain unrun but none is named in a
-gate clause. What the track still lacks is hardware, not spikes — see §3.2.
+**12 of 12 run** (§3): S1, S3, S4, S10, S11 and S12 pass; S2, S5, S6, S7, S8 and
+S9 are partial. That covers F1–F3 + F10, the feasibility quarter of the
+validation gate (`10-discovery/VALIDATION-PLAN.md` §4), **and S5 and S6, which
+the F1–F12 pass mark in §1 of that file additionally wants to "pass or have a
+written fix".** Both have one (§3.1 items 15–26). On that reading the
+**feasibility track is now answerable**: S4, S7–S9, S11 and S12 are all run, and
+none of them is named in a gate clause — including S7, whose one unmet clause
+(Chrome, §3) touches no gate. What the track still lacks is hardware, not
+spikes — see §3.2.
 
 A spike is a small, time-boxed experiment that answers one question: **can
 we build this, with the time and skills we have?** It's not product code.
@@ -80,7 +83,7 @@ decision, not another spike.
 | S4 | 2026-10-03 | **pass** — 7 of 7 checks on both kernels | **A rule is live when `nft` returns, and `nft` returns in 2 ms** — three orders of magnitude inside the "< 1 s" mark; undo 13–27 ms. **Per-program blocking works**: `socket cgroupv2 level 1` blocked only the program in the cgroup (12 blocked vs 0 outside, 20 successes outside) and is **inherited by forked and exec'd children**. Identical on **5.15** and 6.1. 10,000-element set insert in 18–19 ms. | **The per-program answer the row asks for is yes** → **D-075** (`response.block_program`), which also justifies D-072 withholding `ProtectControlGroups`. But a blocked connection **hangs**: `reject` and `drop` are indistinguishable to the app (both time out) while the cgroup match refuses immediately → **D-076**. Domain blocking is resolve-then-set only — nftables cannot match a name — and needs a refresh story (§3.1 item 29). | D-075, D-076 |
 | S5 | 2026-10-03 | **partial** — frames and transport pass, memory misses | **58.8 fps (a 60 Hz vsync) in every configuration** — 1,000 ev/s, 500 endpoints, ~4,070 live arcs, bundling off, 2,000 endpoints, 90 s continuous. Globe **0.43–1.59 ms** and list **0.03–1.32 ms** of a 16.67 ms frame: **5.0–16.6% of the budget**. Transport over a real Unix socket: ~1,000 ev/s in ~1,700 batches, 0 inject failures. **Memory 357 MB PSS / 571 MB RSS at 1,000 ev/s against < 300 MB**; met only at idle (215 MB) and at S2's 200 ev/s rate (256 MB). | **Nothing threatens D-003** — the engine has ~6× the headroom it needs. But: measured in real WebKitGTK 2.52.6, **not in Tauri** (its `-dev` headers are absent here), so the memory figure must be re-taken under Tauri. Four consequences in §3.1 items 21–26, the first being that `agent-client` must not read the socket on the UI thread — doing so gave **1 frame in 25 s**. | D-003 (unchanged) |
 | S6 | 2026-10-03 | **partial** — the question answers yes, the "budget met" clause does not | SQLCipher sustains **4,981 ev/s, 0 drops, p99 21.9 ms** (budget 100 ms) and costs **no disk space**. But as specced, 5,000 ev/s collapses to **613/s with 16.5% shed**; without the ten indexes of `storage-api.md` §4 the same code does **4,798/s, 0 drops**. The default `wal_autocheckpoint` on the commit path costs **p99 439 ms at 200 ev/s**. Storage **1,261 B/event**. Behaviors 1, 2, 3, 8 pass. | **SQLCipher is not the obstacle; the mandated index set is** (14–23× WAL amplification; 44 points of core CPU even with I/O removed). Three budget lines cannot be met by tuning: the pipeline CPU budget vs encryption → **D-073**; the retention default (5 GB = **5.5 h**, not 30 days) → **D-074**; the index set itself is a contract change (§3.1). | D-073, D-074 |
-| S7 | 2026-10-03 | **pass** — 11 of 11 checks; all three clauses of the mark met | curl gets the origin's body back through an intercepting proxy on **system trust alone**, and the proxy sees the plaintext. **`curl --pinnedpubkey` refuses with exit 90** and a control proves the pin is good. **HTTP/2 survives** — `h2` end to end against an h2 nginx origin. CA installs into the system store *and* an NSS database. **Firefox 153.4esr works through interception** — it completed TLS with the minted leaf and the proxy inspected its request, 0 handshake rejections. Cost **+76 ms/request** (83 vs 7 ms) and **265 ms median to mint a leaf**; **EC P-256 is 28 ms against RSA's 237 ms**. | **Workable for curl and a real browser, and pinned clients fail cleanly** — the behaviour that matters most for trust. (Chrome is still untested.) But **HTTP/3 bypasses the design entirely** (QUIC never sends CONNECT) so D-028 must take a position (§3.1 item 49); **browsers use NSS, not the system store**, so interception manages two stores (item 47); the **ALPN order is a requirement** the obvious implementation gets wrong (item 48); use **EC leaves** (item 50); and **turning it off is wholly unmeasured** (item 51). | D-028 |
+| S7 | 2026-10-03, Chrome arm 2026-10-04 | **partial** — 11 of 12 checks; two clauses met, **"works for browsers" half-met** | curl gets the origin's body back through an intercepting proxy on **system trust alone**, and the proxy sees the plaintext. **`curl --pinnedpubkey` refuses with exit 90** and a control proves the pin is good. **HTTP/2 survives** — `h2` end to end against an h2 nginx origin. **Firefox 153.4esr works through interception** — it completed TLS with the minted leaf and the proxy inspected its request, 0 handshake rejections. **Chromium 154 does not**: with the same CA at `C,,` trust in `~/.pki/nssdb` it answers `net_error -202` = **`ERR_CERT_AUTHORITY_INVALID`**, 0 inspected requests, while an `--ignore-certificate-errors` control through the same proxy is inspected cleanly. Cost **about an order of magnitude per request** (111 vs 10 ms here, 83 vs 7 ms on the first run) and **263 ms median to mint a leaf**; **EC P-256 is 8.5–10× cheaper than RSA-2048**. | **The mechanism is workable and pinned clients fail cleanly** — the behaviour that matters most for trust — but the row names **Firefox, Chrome and curl** and Chrome fails, so this cannot read pass. The cause is isolated to trust-store acceptance, not the proxy, and `-202` rules out pinning and validity: **`certutil` is not enough for Chromium-family browsers**, so interception manages **three** trust paths, not two — system store, per-profile NSS, and an **enterprise policy** (item 47, and item **60** for the Chromium path, whose remedy is *expected and unmeasured*). Also: **HTTP/3 bypasses the design entirely** (QUIC never sends CONNECT) so D-028 must take a position (item 49); the **ALPN order is a requirement** the obvious implementation gets wrong (item 48); use **EC leaves** (item 50); and **turning it off is wholly unmeasured** (item 51) — now with a third store to clean. | D-028 |
 | S8 | 2026-10-03 | **partial** on the row as written — no raw model passes — but **the adapter does** (§6 of its write-up) | **Lenient** (both scores ≥ 4 on one alert): met — Llama-3.2-1B, `none` strategy, plainness **5**, correctness **5**, **1,732 ms**. **Strict** (both alerts, same model and strategy): **not met by any model**. The same model scores **5/1** on `ssh_bruteforce`, dropping the 57 failed passwords and the success. Latency is a non-issue: **1.0–4.0 s** against 10 s, CPU-only. Validity by strategy: constrained **4/4**, prompted **2/4**, `none` **4/4**. | **`none` is the only strategy that works, exactly as D-068 predicted** — so it should be where Explain *starts*, not the last resort (§3.1 item 52). **Schema validation cannot detect a worthless answer**: `constrained` was 4/4 valid while emitting `{"what":"it","why":"it","do":"it"}` (item 53 — the most important finding here). **The deterministic template beats both models** at 0 ms (item 54). The 0.5B **invents threats** (item 55). No cloud model, deliberately (item 56). **§6 then implemented the fix and measured it: substance checks in D-068's ladder meet the quality bar on every alert and model but cost 16.8 s against a 10 s budget; built template-first with one model call it passes both bars on both models at 3.3 s worst — so the ADAPTER is good enough even though no model is** (item 57). | D-013, D-022, **D-068** |
 | S9 | 2026-10-03 | **partial** — every budget met on the laptop, but the row asks about a **Pi** and there is none | Training 200 trees on 10k events: **3.5 ms** against a 60 s laptop / 4 min Pi budget (95.9 ms even with the subsample removed) — `sample_size = 256` means dataset size barely enters the cost. Scoring p99 **11.62 µs** against **50 µs**; **with feature extraction included the total is 14.98 µs, a 3.34× margin** (§6 of its write-up). RSS 5.0 MB of 100 MB. `sysupd_exfil` scores **−0.7309** (needs < −0.50); flagged rate 4.11% against 4.00% contamination. | **Training is a non-issue; scoring on a Pi is the real question** and 4–6× is exactly the Cortex-A72 ratio that flips it. Fixable with a dial the spec has: scoring is linear in trees (~46 ns each) and **detection quality is flat from 25 to 400 trees**, so 50 trees gives a 20× margin for no measurable loss (§3.1 item 43). Also: the training budget is ~5 orders of magnitude loose (item 44), and **`11-ml-engine` defines no feature vector at all** though the budget and the −0.50 criterion both depend on one (item 45). | — |
 | S11 | 2026-10-03 | **pass** — 6 of 6 checks on both kernels | **Route probing needs no capability at all**: with every capability dropped from the bounding set, UDP + `IP_RECVERR` traced **20 of 20** destinations, identically to root. Raw sockets correctly refused (`EPERM`). p95 **0.30 s** (6.1) / **0.61 s** (5.15) against a 10 s mark. Rate limit enforced (20 probes at 60/min took 19.3 s); **100 of 100 audit entries valid** with the `symbiot_self` label. | **Closes the `CAP_NET_RAW` gap S1 left open** — for the default `udp` method the keep-set needs nothing added (§3.1 item 38). But `routes.method = icmp` is **not portable** → **D-077**. And the pass mark measures the probe, not the wait: at the default 6 probes/min a destination waits **10 s** for its slot, and 300 destinations take **50 minutes** (items 39–40). D-045's privacy review is untouched. | D-045, **D-077** |
@@ -104,7 +107,7 @@ Raw numbers:
 - `10-discovery/results/spikes/S12-self-tamper.md` — code at `spikes/S12` c340fbe
 - `10-discovery/results/spikes/S11-route-probing.md` — code at `spikes/S11` 0f10ab1
 - `10-discovery/results/spikes/S9-isolation-forest.md` — code at `spikes/S9` bdbfaa2
-- `10-discovery/results/spikes/S7-tls-inspection.md` — code at `spikes/S7` b30a31e
+- `10-discovery/results/spikes/S7-tls-inspection.md` — code at `spikes/S7` 93d40bb (Chrome arm added; see its §2.5)
 - `10-discovery/results/spikes/S8-local-llm.md` — code at `spikes/S8` d1c9641
 
 ### 3.1 Spec changes these spikes owe
@@ -429,13 +432,18 @@ their increment is pulled. Nothing below is a spec rewrite made on the side.
 
 **From S7 — `03-agent/09-traffic-and-privacy/tls-interception` and D-028**
 
-47. **Name both trust stores, and the removal path.** Browsers do **not** use the
-    system store: measured, the system store (`update-ca-certificates`) and the
-    NSS store (`certutil -d sql:…`, **per browser profile**) are independent with
-    different tooling. The spec must say both are in scope or that browsers are
-    out of scope for v1, say that the Agent writes into a user's browser profile
-    (an intrusive per-user act that needs D-028's human-only consent), and say
-    **how the CA is removed** when inspection is switched off.
+47. **Name all three trust stores, and the removal path.** Browsers do **not**
+    use the system store, and they do not all use the same alternative. Measured,
+    there are **three independent trust paths with three different mechanisms**:
+    the system store (`update-ca-certificates`), a **per-profile** NSS database
+    for Firefox (`certutil -d sql:…`), and an **enterprise policy** for
+    Chromium-family browsers, which `certutil` cannot supply (item 60). The spec
+    mentions one. It must say all three are in scope or that browsers are out of
+    scope for v1 — but **not** that "browsers use NSS", which is the plausible
+    half-truth that cost S7 a verdict for a day. It must also say that the Agent
+    writes into a user's browser profile (an intrusive per-user act that needs
+    D-028's human-only consent), and say **how the CA is removed** from each
+    store when inspection is switched off.
 48. **Specify the ALPN rule — the obvious implementation is wrong.** An
     intercepting proxy must negotiate ALPN **upstream first** and offer the client
     only what upstream accepted. Doing it the other way round (offer `h2`, then
@@ -539,6 +547,40 @@ their increment is pulled. Nothing below is a spec rewrite made on the side.
     which, or the implementation pre-sizes its maps and keeps growth off the hot
     path. *A number without a method, again — the fourth instance after S2, S6
     and item 43.*
+
+**From S7 §2.5 — `03-agent/09-traffic-and-privacy/tls-interception` and D-028**
+
+60. **Chromium needs an enterprise-policy trust path, and the spec must own every
+    part of it.** Measured: with the CA installed, listed and at `C,,` trust in
+    `~/.pki/nssdb`, **Chromium 154 refuses the minted leaf** for the test origin
+    with `net_error -202` (`ERR_CERT_AUTHORITY_INVALID`) and 0 inspected
+    requests, while the **same browser through the same proxy with
+    `--ignore-certificate-errors` is inspected cleanly**. That control is what
+    makes it a finding: a rejected handshake and a request that never arrived
+    produce the same zero. `-202` also rules out pinning (`-150`) and over-long
+    validity (`-213`), and both certificates are well formed for Chrome's rules
+    (SAN present, 30-day leaf, `CA:FALSE` + `serverAuth`, critical `CA:TRUE` +
+    `keyCertSign`) — so **the install succeeding is not the browser trusting it**,
+    and only a browser completing a handshake proves a trust store works. The
+    supported path for an administratively added root is the policy
+    `CACertificates` (Chrome 131+) in a managed-policy file. Four things the spec
+    must then state, each a decision rather than an implementation detail:
+    **where** it goes (`/etc/opt/chrome/policies/managed/` and the per-vendor
+    equivalents — **root-owned and system-wide**, which is not the act D-028's
+    consent currently describes); **which** forks are supported, since Chrome,
+    Chromium, Edge, Brave, Vivaldi and Opera each read their own directory and
+    silently covering one is worse than covering none; **what the Console says
+    when a user declines** a system-wide browser policy, which is the same
+    honesty requirement item 49 puts on QUIC; and **how it is removed**, a CA in
+    a managed-policy file being worse to leave behind than one in a user profile
+    because it is system-wide and survives profile resets.
+
+    **The remedy is expected, not measured** — no policy file was written, so
+    nothing has yet shown Chromium trusting our CA by any route. Writing one and
+    re-running S7's check 12 is the single arm that would close the browser
+    clause; if it fails, **D-028 has a feasibility problem rather than a
+    specification gap**, because Symbiot would be unable to inspect the traffic
+    of the browser family most users run.
 
 ### 3.2 The gap common to all twelve: arm64, and now the disk
 
