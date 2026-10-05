@@ -230,6 +230,31 @@ total_b = fe[2] + be[2] + ag[2] + int_b
 V1 = {sp for sp, st in STATUS.items() if any(l.startswith("inc-") for l, _ in st)}
 V1_SPECS = len(V1)
 V1_B = sum((nbeh(sp) if c == "all" else sum((int(b) - int(a) + 1) if "–" in x else 1 for x in c.split(",") for a, b in [((x.strip().split("–") + [x.strip()])[:2])] )) for sp, st in STATUS.items() for l, c in st if l.startswith("inc-"))
+# The spike tally is graded in 10-discovery/FEASIBILITY-SPIKES.md §3. Derive it
+# from that table rather than restating it here: when this line held its own copy
+# of the verdicts, a spike whose verdict changed (S7, 2026-10-04) was corrected in
+# §3 and then silently reverted the next time this generator ran.
+def _spike_tally():
+    import re as _re
+    try:
+        feas = open(os.path.join(ROOT, "10-discovery/FEASIBILITY-SPIKES.md"),
+                    encoding="utf-8").read()
+    except OSError:
+        return None
+    rows = _re.findall(r"^\| S(\d+) \| [^|]*\| \*\*(pass|partial|fail)", feas, _re.M)
+    if not rows:
+        return None
+    def names(v):
+        return ", ".join("S" + n for n, g in sorted(rows, key=lambda r: int(r[0])) if g == v)
+    out = []
+    for verdict, label in (("pass", "pass"), ("partial", "partial"), ("fail", "fail")):
+        got = names(verdict)
+        if got:
+            out.append(f"{got} {label}")
+    return f"**all {len(rows)} spikes run** — " + "; ".join(out)
+
+SPIKE_TALLY = _spike_tally() or "**the spikes are graded in `FEASIBILITY-SPIKES.md` §3**"
+
 readme = f"""# Symbiot — Documentation, Plans and Prompts
 
 **See everything. Share nothing.** A local-first security and observability
@@ -241,7 +266,7 @@ unusual in one plain sentence, and lets you act safely.
 
 | | |
 |---|---|
-| **Stage** | Discovery (`10-discovery/`). Of its three tracks only feasibility has moved, and it is now **answerable**: **all 12 spikes run** — S1, S3, S4, S7, S10, S11, S12 pass; S2, S5, S6, S8, S9 partial with written fixes. Nothing is unrun; what is still unanswered needs hardware or a decision, not another spike (`FEASIBILITY-SPIKES.md` §3). Every spike the gate names is done. Charter-user interviews and the L0 prototype have **not started**, and neither has the viability track. |
+| **Stage** | Discovery (`10-discovery/`). Of its three tracks only feasibility has moved, and it is now **answerable**: {SPIKE_TALLY} with written fixes. Nothing is unrun; what is still unanswered needs hardware or a decision, not another spike (`FEASIBILITY-SPIKES.md` §3). Every spike the gate names is done. Charter-user interviews and the L0 prototype have **not started**, and neither has the viability track. |
 | **Next gate** | Validation gate (`10-discovery/VALIDATION-PLAN.md` §4, D-061). **Feasibility is done — all 12 spikes have run.** The value, usability and viability evidence is all still missing: no charter users recruited, no prototype round run, no buyer interview. The §1 pass marks are still **NEEDS EK**, and the rule forbids moving one after seeing a result, so they must be fixed before any interview. **That, not the spikes, is the only thing on the critical path.** |
 | **Active increment** | none yet. Increment 0 starts after the gate (`20-increments/`) |
 | **v1** | increments 0 → 1 → 2: {V1_SPECS} specs, {V1_B} of {total_b} behaviors. The rest waits in a ranked return queue. Nothing is deleted. |
