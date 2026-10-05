@@ -97,8 +97,8 @@ is therefore closer to **17**, not 31.
 
 ## Not blocked, and worth saying
 
-No increment is active, so no build work is waiting. All twelve spikes have run;
-what remains unanswered needs hardware or a decision, not another spike. S7's
-Chromium arm was the last open spike question and it is answered — the
-`CACertificates` enterprise policy makes Chromium trust the CA, with a control
-confirming the policy is what does it.
+No increment is active, so no build work is waiting. All twelve spikes have run
+and **seven now pass**; what remains unanswered needs hardware or a decision, not
+another spike. S7's Chromium arm was the last open spike question and it closed
+on 2026-10-05 — the `CACertificates` enterprise policy makes Chromium trust the
+CA, with a control confirming the policy is what does it.

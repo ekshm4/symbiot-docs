@@ -9,7 +9,7 @@ unusual in one plain sentence, and lets you act safely.
 
 | | |
 |---|---|
-| **Stage** | Discovery (`10-discovery/`). Of its three tracks only feasibility has moved, and it is now **answerable**: **all 12 spikes run** — S1, S3, S4, S10, S11, S12 pass; S2, S5, S6, S7, S8, S9 partial with written fixes. Nothing is unrun; what is still unanswered needs hardware or a decision, not another spike (`FEASIBILITY-SPIKES.md` §3). Every spike the gate names has been run, though F2 is not met (D-078). Charter-user interviews and the L0 prototype have **not started**, and neither has the viability track. |
+| **Stage** | Discovery (`10-discovery/`). Of its three tracks only feasibility has moved, and it is now **answerable**: **all 12 spikes run** — S1, S3, S4, S7, S10, S11, S12 pass; S2, S5, S6, S8, S9 partial with written fixes. Nothing is unrun; what is still unanswered needs hardware or a decision, not another spike (`FEASIBILITY-SPIKES.md` §3). Every spike the gate names has been run, though F2 is not met (D-078). Charter-user interviews and the L0 prototype have **not started**, and neither has the viability track. |
 | **Next gate** | Validation gate (`10-discovery/VALIDATION-PLAN.md` §4, D-061). **All 12 spikes have run, but the gate's F2 clause is not met: S2 is partial (no Pi) while §1 requires it to pass — see D-078.** The value, usability and viability evidence is all still missing: no charter users recruited, no prototype round run, no buyer interview. The §1 pass marks are still **NEEDS EK**, and the rule forbids moving one after seeing a result, so they must be fixed before any interview. **Two things are on the critical path, and neither is another spike: that evidence, and D-078.** |
 | **Active increment** | none yet. Increment 0 starts after the gate (`20-increments/`) |
 | **v1** | increments 0 → 1 → 2: 68 specs, 421 of 945 behaviors. The rest waits in a ranked return queue. Nothing is deleted. |
@@ -420,7 +420,11 @@ symbiot-docs/
 │       └── WHAT-LEAVES-YOUR-MACHINE.md
 ├── 90-operations/
 │   ├── OPS-AGENT.md
-│   └── README.md
+│   ├── README.md
+│   ├── reports/
+│   │   └── 2026-W41-blocked.md
+│   └── runs/
+│       └── 2026-10-05-T4.md
 ├── artifacts/
 │   ├── README.md
 │   ├── architecture-diagrams/

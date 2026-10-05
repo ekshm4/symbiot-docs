@@ -328,12 +328,15 @@ if feas:
                             f"{len(pass_set)} pass / {len(part_set)} partial "
                             f"('{m.group(0).strip()}')")
 
-# Generated reports under 90-operations/reports/ ENUMERATE the markers (Ops Agent
-# T4), so counting their text would inflate the very number they report -- the
-# first digest pushed the total from 31 to 35 by quoting it. A report about the
-# markers must not change the marker count.
+# Ops Agent OUTPUT under 90-operations/reports/ and 90-operations/runs/
+# ENUMERATES the markers (task T4), so counting its text inflates the very number
+# it reports: the first digest pushed the total 31 -> 35 by quoting it, and its run
+# record then pushed it to 40. A report about the markers must not change the
+# marker count. Excluding only reports/ and forgetting runs/ was the same mistake
+# twice, so this excludes the task's output as a whole.
+OPS_OUTPUT = ("90-operations/reports/", "90-operations/runs/")
 needs = sum(read(rel).count("NEEDS EK") for rel in md_files()
-            if not rel.startswith("90-operations/reports/"))
+            if not rel.startswith(OPS_OUTPUT))
 placed_n = sum(len(v) for v in placed.values())
 print(f"specs: {spec_count} | behaviors placed: {placed_n} | decisions: {len(known)} | open NEEDS EK markers: {needs}")
 if problems:

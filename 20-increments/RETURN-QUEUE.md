@@ -13,7 +13,7 @@ Everything here is part of the product (D-064). Nothing was deleted. A group com
 | 5 | DNS and threat intelligence | 4 | 25 | users ask whether a domain or address is known to be bad |
 | 6 | Containers and services | 4 | 17 | ≥ 3 users run Docker or long-running services on the watched servers |
 | 7 | Team buyer needs | 10 | 60 | H9 passes and team leads name these as must-haves |
-| 8 | Deep inspection and privacy | 12 | 63 | spike S7 passes **for Chromium too** and users ask what is inside the traffic |
+| 8 | Deep inspection and privacy | 12 | 63 | spike S7 passes (it does) and users ask what is inside the traffic |
 | 9 | Hop path | 3 | 14 | D-045 accepted, spike S11 passes and users find routes useful in prototype tests |
 | 10 | Devices | 2 | 13 | laptop users ask for USB control |
 | 11 | Cloud sources | 2 | 12 | team leads ask for cloud audit in the same place |
@@ -125,16 +125,16 @@ Everything here is part of the product (D-064). Nothing was deleted. A group com
 | `01-frontend/11-settings/storage-and-retention` | all |  |
 
 ## 8. Deep inspection and privacy
-**Comes back when:** spike S7 passes **for Chromium too** and users ask what is
-inside the traffic
+**Comes back when:** users ask what is inside the traffic
 
-S7 is **partial**, and the unmet half is this increment's premise: Firefox and
-curl are inspected, **Chromium 154 refuses the CA** from the NSS user database
-(`ERR_CERT_AUTHORITY_INVALID`) and the enterprise-policy remedy is expected but
-unmeasured (`10-discovery/FEASIBILITY-SPIKES.md` §3.1 item 60). Pulling this
-increment before that arm is run would be building a Deep Inspection Console
-that cannot see the browser family most users run — and D-028 owes a stated
-position either way.
+**S7 passes**, so feasibility no longer gates this increment: curl, Firefox and
+Chromium are all inspected, the last of them via a `CACertificates` managed
+policy (`10-discovery/FEASIBILITY-SPIKES.md` §3.1 item 60). What the increment
+inherits instead is scope: **three trust stores** to install and remove, two of
+them system-wide; **QUIC is invisible** to the design, so the Console must state
+what it cannot see (item 49); and **turning interception off is unmeasured**
+(item 51), which for an opt-in feature is as load-bearing as turning it on. D-028
+owes a stated position on QUIC before this is pulled.
 
 | Spec | Behaviors | Note |
 |------|-----------|------|
