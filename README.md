@@ -301,6 +301,7 @@ symbiot-docs/
 │   │           │   ├── matrix-ckpt-thread.txt
 │   │           │   ├── matrix-controls.txt
 │   │           │   ├── matrix-generator-cost.txt
+│   │           │   ├── matrix-retention.jsonl
 │   │           │   ├── matrix-throughput.txt
 │   │           │   ├── matrix-tmpfs-bracket.txt
 │   │           │   ├── trace-200.tsv
