@@ -8,8 +8,8 @@ The implementation sequence and current code evidence are tracked in symbiot-gpt
 |---|---|---|---|
 | P01 | Pipeline stage counters and loss visibility | health, event queue, normalization, event stream | A — initial implementation |
 | P02 | Inventory generations and freshness | System Map, system inventory, App cache | B — initial process-tree implementation |
-| P03 | Bounded durable scan jobs | Config Check, Vuln Check, module health | B — local bounded process and Debian/Ubuntu package inventory jobs implemented; formal evaluators pending |
-| P04 | Validated offline content generations | Threat Intel, Vuln Check, enrichment, rules | B — IOC and vulnerability generations coexist; owner-configured Ed25519 signatures or explicit unverified imports are validated before activation; bounded read-only apt advisory preview implemented; formal evaluator pending |
+| P03 | Bounded durable scan jobs | Config Check, Vuln Check, module health | B — local bounded process and Debian/Ubuntu package inventory jobs implemented; Config evaluator and broader vulnerability coverage pending |
+| P04 | Validated offline content generations | Threat Intel, Vuln Check, enrichment, rules | B — IOC and vulnerability generations coexist; owner-configured Ed25519 signatures or explicit unverified imports are validated before activation; bounded read-only apt preview and durable human-started apt review implemented; broader ecosystem coverage pending |
 | P05 | Deterministic decoder-to-alert replay | Log Stream, rules, rules UI | B — shared live/replay correlation evaluation, bounded side-effect-free replay, and partial-coverage reporting implemented; broader decoder/rule fixtures pending |
 | P06 | Effective configuration origins and safe previews | config system, settings, audit | A |
 | P07 | Connection identity health and owner-led recovery | pairing, paired devices, connection health | A diagnostics, C recovery — isolated live OpenSSH/direct-Agent acceptance passed; owner recovery remains guidance-only |
@@ -17,10 +17,10 @@ The implementation sequence and current code evidence are tracked in symbiot-gpt
 | P09 | Bounded, redacted evidence export | details, retention, evidence transfer | C |
 | P10 | Encrypted backup and restore rehearsal | encrypted storage, CLI, packaging | C — extracted eBPF-enabled GPT package CLI passed interactive backup/restore; installed-service rehearsal pending |
 | P11 | Bounded admission and typed error details | Tool API, socket server, Agent client | A — typed outcome/retry metadata, 20-client admission, overload recovery, and pinned desktop disconnect handling implemented; mid-flight per-tool and packaged cross-layer evidence pending |
-| P12 | Permission and failure evidence matrix | tools, actor policy, integration tests | A — registry-wide malformed requests, six new write-tool actor denials, pre-handshake refusals for fourteen new tools, overloaded-socket write refusals, and desktop disconnect cases covered; mid-flight per-tool and packaged cross-layer evidence pending |
+| P12 | Permission and failure evidence matrix | tools, actor policy, integration tests | A — registry-wide malformed requests, seven new write-tool actor denials, pre-handshake refusals for eighteen new tools, overloaded-socket write refusals, and desktop disconnect cases covered; mid-flight per-tool and packaged cross-layer evidence pending |
 | P13 | Action outcome reconciliation | action executor, Plan View, audit | B — encrypted intent/result journal now covers auto-gated plan execution, confirmation, and explicit retry; post-effect journal failure and real socket-server crash/restart tests pass with a production geo-setting effect persisted across the crash; packaged daemon rehearsal remains |
 | P14 | File baseline reconciliation after gaps | File Watch, event pipeline | B |
-| P15 | Assessment freshness and incomplete evidence | Config Check, Vuln Check, compliance | B — source age, clock skew, incomplete process/package inventory, and non-passing feed status and read-only apt advisory preview implemented; formal evaluators pending |
+| P15 | Assessment freshness and incomplete evidence | Config Check, Vuln Check, compliance | B — source age, clock skew, incomplete process/package inventory, and non-passing feed status, apt preview, and saved apt review with interrupted/stale/missing-source handling implemented; Config Check and broader vulnerability coverage pending |
 | P16 | Docker event-gap recovery | Container Watch, container view | B |
 
 ## Constraints
@@ -45,5 +45,5 @@ Selection is not completion. Each item remains Planned in product documentation 
 | Phase | Items | State |
 |---|---|---|
 | A | P01, P06, P07 diagnostics, P11, P12 | In progress; P01 socket loss evidence, P11 typed overload recovery, and P12 actor/malformed/pre-handshake/load/disconnect coverage pass; packaged and mid-flight per-tool evidence pending |
-| B | P02–P05, P13–P16 | In progress; process/package inventory, bounded jobs, offline imports, replay correlation, action journal, file/Docker gap recovery, and incomplete assessment status have targeted tests; Config/Vuln Check execution and broader acceptance pending |
+| B | P02–P05, P13–P16 | In progress; process/package inventory, bounded jobs, offline imports, replay correlation, action journal, file/Docker gap recovery, and incomplete assessment status have targeted tests; Config Check and broader vulnerability coverage and acceptance pending |
 | C | P07 recovery, P08–P10 | In progress; opt-in local notices, redacted App export, encrypted Agent backup/restore and identity checks have targeted tests; packaged/live-OS acceptance pending |
