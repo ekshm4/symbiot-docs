@@ -12,7 +12,7 @@ unusual in one plain sentence, and lets you act safely.
 | **Stage** | Discovery (`10-discovery/`). Of its three tracks only feasibility has moved, and it is now **answerable**: **all 12 spikes run** — S1, S3, S4, S7, S10, S11, S12 pass; S2, S5, S6, S8, S9 partial with written fixes. Nothing is unrun; what is still unanswered needs hardware or a decision, not another spike (`FEASIBILITY-SPIKES.md` §3). Every spike the gate names has been run, though F2 is not met (D-078). Charter-user interviews and the L0 prototype have **not started**, and neither has the viability track. |
 | **Next gate** | Validation gate (`10-discovery/VALIDATION-PLAN.md` §4, D-061). **All 12 spikes have run, but the gate's F2 clause is not met: S2 is partial (no Pi) while §1 requires it to pass — see D-078.** The value, usability and viability evidence is all still missing: no charter users recruited, no prototype round run, no buyer interview. The §1 pass marks are still **NEEDS EK**, and the rule forbids moving one after seeing a result, so they must be fixed before any interview. **Two things are on the critical path, and neither is another spike: that evidence, and D-078.** |
 | **Active increment** | none yet. Increment 0 starts after the gate (`20-increments/`) |
-| **v1** | increments 0 → 1 → 2: 68 specs, 421 of 945 behaviors. The rest waits in a ranked return queue. Nothing is deleted. |
+| **v1** | increments 0 → 1 → 2: 69 specs, 422 of 961 behaviors. The rest waits in a ranked return queue. Nothing is deleted. |
 | **Build order** | inside every increment: frontend → backend → agent → integration (D-063) |
 | **Waiting on Ek** | `DECISIONS-NEEDED.md` and the `NEEDS EK` markers (Ops Agent T4 lists them) |
 
@@ -46,12 +46,12 @@ Agents (Claude Code and others) start with **`AGENTS.md`**; `CLAUDE.md` points t
 | `01-frontend/` | spec library: the App's screens (React); full design brief in `DESIGN-BRIEF.md` | 60 | 348 |
 | `02-backend/` | spec library: the App's Rust side | 18 | 101 |
 | `03-agent/` | spec library: `symbiotd` + CLI, a Wazuh-style agent and manager in one daemon | 71 | 463 |
-| `99-integration/` | spec library: wiring, end-to-end tests, packaging, release | 5 | 33 |
+| `99-integration/` | spec library: wiring, end-to-end tests, packaging, release | 6 | 49 |
 | `80-go-to-market/` | trust documents now; positioning, scope, pricing and launch after the gate | — | — |
 | `90-operations/` | the Ops Agent (project automation with approval gates) | — | — |
 | `artifacts/` | sources of the claude.ai pages: Test Tracker, Architecture Diagrams (+ rendered images) | — | — |
 | `tools/docs/` | `check_docs.py` (CI runs it), `gen_docs.py` (generated files), `toolcov.py` | — | — |
-| | | **154** | **945** |
+| | | **155** | **961** |
 
 Every spec is a `product.md` (what and why, numbered behaviors, plain
 language) and a `tech.md` (plan, one named test per behavior), following
@@ -94,6 +94,7 @@ symbiot-docs/
 │   ├── CHANGES-rebuild.md
 │   ├── CHANGES-wave1.md
 │   ├── README.md
+│   ├── RELIABILITY-ADDITIONS.md
 │   ├── agent-handoff-guide.md
 │   ├── architecture.md
 │   ├── decisions-log.md
@@ -341,7 +342,9 @@ symbiot-docs/
 │   │   └── INCREMENT.md
 │   ├── inc-1-see/
 │   │   └── INCREMENT.md
-│   └── inc-2-stop-and-server/
+│   ├── inc-2-stop-and-server/
+│   │   └── INCREMENT.md
+│   └── inc-3-reliability-recovery/
 │       └── INCREMENT.md
 ├── prompts/
 │   ├── README.md
@@ -415,7 +418,8 @@ symbiot-docs/
 │   ├── end-to-end-tests/  (UPDATED)
 │   ├── multi-agent-tests/
 │   ├── packaging/
-│   └── release-checklist/
+│   ├── release-checklist/
+│   └── reliability-additions/
 ├── 80-go-to-market/
 │   ├── README.md
 │   └── trust/

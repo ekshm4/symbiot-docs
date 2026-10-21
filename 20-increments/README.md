@@ -68,3 +68,8 @@ flowchart LR
   and move the rest back to the queue. Don't let it run longer.
 - Until v1 ships, time spent with users each week must be at least the
   time spent on documents (`MASTER-PLAN.md` §3).
+
+
+## Additional selected track
+
+[Increment 3 — Reliability and recovery](inc-3-reliability-recovery/INCREMENT.md) is active by D-079 as an additive track after the original 756/945 milestone. It does not change v1 or the original behavior denominator.

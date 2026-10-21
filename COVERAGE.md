@@ -608,3 +608,4 @@ Where every spec's behaviors are built: `inc-0`, `inc-1` and `inc-2` make up v1;
 | `99-integration/multi-agent-tests` | 6 | inc-2 [1–5] · queue #4 [6] |
 | `99-integration/packaging` | 6 | inc-1 |
 | `99-integration/release-checklist` | 6 | inc-1 |
+| `99-integration/reliability-additions` | 16 | inc-3 [1-16] |

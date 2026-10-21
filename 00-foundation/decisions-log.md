@@ -798,6 +798,12 @@ promise, so neither is a silent spec edit.
   `10-discovery/results/spikes/S2-capture-budget.md`,
   `10-discovery/results/spikes/S9-isolation-forest.md` §6.
 
+### D-079 — Additive reliability and recovery work
+- **Status:** Accepted · 2026-10-19
+- **Decision:** Select P01–P16 from the Wazuh comparison for additive implementation in a separate reliability-and-recovery track. Preserve all existing Symbiot requirements, accepted decisions, and the separate 756/945 completion milestone.
+- **Why:** The owner selected all sixteen proposals. They improve visibility, safe processing, action outcome evidence, and local recovery while fitting the current product when adapted to its interfaces.
+- **Consequences:** Create Increment 3 and decompose every selected addition into owning specs with new behavior IDs and named tests. Keep the standalone Agent and direct SSH relay model; do not add a central manager. Adapt P07 to OpenSSH host-key ownership. P10 uses a portable, separately entered passphrase and explicit identity handling on restore.
+
 ## Rejected or deferred
 
 ### D-048 — Central manager, fleet management and clustering

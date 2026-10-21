@@ -711,7 +711,8 @@
    "01-frontend/07-canvas-builder",
    "01-frontend/07-canvas-builder/node-detail-modal",
    "01-frontend/09-visual-views",
-   "01-frontend/09-visual-views/core"
+   "01-frontend/09-visual-views/core",
+   "99-integration/reliability-additions"
   ],
   "capture.pause": [
    "01-frontend/01-ui-shell",

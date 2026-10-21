@@ -36,6 +36,7 @@ D-005, D-015, D-023, D-028, D-039 (Proposed); all sections must be Accepted-read
 3. `multi-agent-tests/` — Prove the prototype's fleet-of-one-cockpit works: one App connected to this machine, a Raspberry Pi and several VPS at once, with pairing, projects and aggregation.
 4. `packaging/` — Build and ship both products: the Agent as .deb/.rpm/PKGBUILD with hardened systemd units, and the App as AppImage/.deb/.rpm/Flatpak — installable and cleanly removable on every supported distro.
 5. `release-checklist/` — The human gate before a release: decisions accepted, safety verified, docs and licenses in order, and a short manual pass for the things automation can't judge (visual polish, plain-language quality).
+6. `reliability-additions/` — Cross-layer acceptance requirements for the selected additive recovery track.
 
 ## Tools exposed
 None.
