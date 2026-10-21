@@ -45,3 +45,9 @@ Tests run without root against `crates/symbiot-testkit` fakes unless marked `int
 
 ## Rollout / migration
 None — new code, no existing data or users.
+
+## Current symbiot-gpt implementation (partial)
+
+The additive `agent/symbiotd/src/config_check.rs` preview accepts the seven leaf condition types and all/any/not. Service state reads fixed `systemctl is-active` or `is-enabled` arguments; package state reads `dpkg-query -W` with a fixed status format; command output supports only `uname -r` and `systemctl is-system-running`. These probes use no shell, have a three-second deadline and a 64 KiB output cap. Fixture-root previews do not query the host for these conditions; injected fixture probes test pass/fail/unknown and ensure raw command output is not returned. Invalid or unavailable probe state remains `unknown`.
+
+This is still a 15-check preview with `counts_as_pass: false`. The full ≥30-check baseline, distro applicability, daily/change-triggered scheduling, findings/alerts, and persisted score/trend remain pending. The preview cannot satisfy the full Config Check behavior or assessment score.
