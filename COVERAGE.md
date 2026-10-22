@@ -273,7 +273,7 @@ New documents: `README.md`, `COVERAGE.md`, `DECISIONS-NEEDED.md`, `00-foundation
 
 ## 5. Tool coverage (D-051)
 
-All 170 Agent tools, with the App specs that call them. Before the rebuild, 90 of 155 tools had no screen.
+All 171 Agent tools, with the App specs that call them. Before the rebuild, 90 of 155 tools had no screen.
 
 | Tool | Effect | Defined in | Called from |
 |---|---|---|---|
@@ -298,6 +298,7 @@ All 170 Agent tools, with the App specs that call them. Before the rebuild, 90 o
 | `config_check.get_results` | read | `03-agent/06-assessment-modules/config-check` | `01-frontend/08-feature-views`, `01-frontend/08-feature-views/modules-ui` |
 | `config_check.get_score` | read | `03-agent/06-assessment-modules/config-check` | `01-frontend/03-user-layer`, `01-frontend/03-user-layer/onboarding`, `01-frontend/08-feature-views`, `01-frontend/08-feature-views/modules-ui` |
 | `config_check.list_policies` | read | `03-agent/06-assessment-modules/config-check` | `01-frontend/08-feature-views`, `01-frontend/08-feature-views/modules-ui` |
+| `config_check.preview` | read | `03-agent/06-assessment-modules/config-check` | `01-frontend/08-feature-views`, `01-frontend/08-feature-views/modules-ui`, `99-integration/reliability-additions` |
 | `config_check.run_policy` | read | `03-agent/06-assessment-modules/config-check` | `01-frontend/08-feature-views`, `01-frontend/08-feature-views/modules-ui` |
 | `container_watch.list_containers` | read | `03-agent/07-collection-modules/container-watch` | `01-frontend/10-module-detail-views`, `01-frontend/10-module-detail-views/containers-view` |
 | `container_watch.list_images` | read | `03-agent/07-collection-modules/container-watch` | `01-frontend/10-module-detail-views`, `01-frontend/10-module-detail-views/containers-view` |

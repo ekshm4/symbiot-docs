@@ -39,8 +39,13 @@ Most breaches use weak settings (SSH passwords, no firewall, world-writable file
 Full event/alert fields as defined in the contracts; shown in the App details view.
 
 ## Tools
+The current additive implementation can save only the built-in 31-check partial preview. Saved runs remain non-passing and do not satisfy the full policy run, score, or trend behaviors below.
+
 | Tool | Effect | Reversible | Actors |
 |---|---|---|---|
+| `config_check.preview` | read | — | human, remote_human, copilot, operator, coding_agent, remote_operator (if enabled) |
+| `config_check.runs.list` | read | — | human, remote_human, copilot, operator, coding_agent, remote_operator (if enabled) |
+| `config_check.runs.start` | write | no | local human |
 | `config_check.list_policies` | read | — | human, remote_human, copilot, operator, coding_agent, remote_operator (if enabled) |
 | `config_check.run_policy` | read | — | human, remote_human, copilot, operator, coding_agent, remote_operator (if enabled) |
 | `config_check.get_results` | read | — | human, remote_human, copilot, operator, coding_agent, remote_operator (if enabled) |

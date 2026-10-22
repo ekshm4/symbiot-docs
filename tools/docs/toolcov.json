@@ -240,6 +240,10 @@
    "effect": "read",
    "spec": "03-agent/06-assessment-modules/compliance-mapping"
   },
+  "config_check.preview": {
+   "effect": "read",
+   "spec": "03-agent/06-assessment-modules/config-check"
+  },
   "config_check.list_policies": {
    "effect": "read",
    "spec": "03-agent/06-assessment-modules/config-check"
@@ -955,6 +959,11 @@
   "compliance.export": [
    "01-frontend/08-feature-views",
    "01-frontend/08-feature-views/compliance-view"
+  ],
+  "config_check.preview": [
+   "01-frontend/08-feature-views",
+   "01-frontend/08-feature-views/modules-ui",
+   "99-integration/reliability-additions"
   ],
   "config_check.list_policies": [
    "01-frontend/08-feature-views",
