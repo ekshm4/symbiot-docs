@@ -39,7 +39,7 @@ Most breaches use weak settings (SSH passwords, no firewall, world-writable file
 Full event/alert fields as defined in the contracts; shown in the App details view.
 
 ## Tools
-The current additive implementation can save only the built-in 45-check partial preview. Saved runs remain non-passing and do not satisfy the full policy run, score, or trend behaviors below.
+The current additive implementation can save only the built-in 47-check partial preview. Saved runs remain non-passing and do not satisfy the full policy run, score, or trend behaviors below.
 
 | Tool | Effect | Reversible | Actors |
 |---|---|---|---|
