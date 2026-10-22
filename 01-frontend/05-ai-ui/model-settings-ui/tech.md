@@ -17,6 +17,9 @@ Settings panel registered via FeatureModule.
 ### 2. Routes UI
 —
 
+### 3. Desktop credential state
+The current `SettingsPanel` stores an endpoint key through `credential_set` and retains only `credentialStored` in local settings. On load it checks `credential_has` and displays saved/missing/keyring-unavailable states. Discovery and chat pass the endpoint ID, not the key, to the desktop request command. Clearing or replacing settings deletes matching saved entries. Browser preview keeps keys only in memory.
+
 ## Data and contracts
 Types from `app/src/contracts/` (generated from 00-foundation contracts); this spec adds no shared types.
 
@@ -29,6 +32,7 @@ Tests use `app/src/testkit` fakes, `mock-agent` and `mock-llm` (never a real Age
 | 2 | `test_connection` | component |
 | 3 | `role_rows` | component |
 | 4 | `remove_last_model` | component |
+| 5 | `key_survives_settings_reload` | component |
 
 ## Rollout / migration
 None — new code.

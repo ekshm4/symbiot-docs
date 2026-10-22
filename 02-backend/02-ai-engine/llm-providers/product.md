@@ -26,7 +26,7 @@ Users want to use whatever model they have, local or cloud (D-012).
 ## Behavior
 1. Providers implement `listModels`, `health`, `chat` per the contract for kinds `openai_compatible`, `anthropic`, `google`.
 2. Locality is `local` when `base_url` host is loopback or an RFC1918/ULA address, else `cloud`; the user may mark a local-network server as cloud but never a public host as local.
-3. API keys are stored in the OS keyring and only referenced by `api_key_ref`.
+3. API keys are stored in the OS keyring and only referenced by `api_key_ref`. On the current Linux desktop build, saving an endpoint key writes it to the user’s Secret Service keyring. Settings retain only a Boolean saved-key reference; after an app restart the desktop resolves the key when listing models or sending chat. Browser preview keys remain in memory for that session.
 4. Tool definitions are translated to each provider's native tool format when the model supports it; models without native tool support are marked `supports_tools: false` and are served by the model adapter's constrained, prompted or none strategy (`model-adapter`, D-068) instead of being excluded.
 5. Provider errors map to the contract error codes.
 
@@ -61,6 +61,11 @@ Follows P3, P5, P6: no secret values in the webview; AI output is never executed
 - Components: none
 - States to design: n/a
 - Tokens: `00-foundation/design/design-tokens.md`; prototype look is the reference.
+
+## Recovery
+- If a saved key is missing or the keyring is locked, the endpoint shows that state and asks the user to unlock the keyring or re-enter the key. A missing key must not be sent as an anonymous request when the saved-key reference exists.
+- Changing an endpoint address or API type invalidates its old key. Removing the endpoint, clearing keys, importing replacement settings, or resetting settings removes its keyring entry. Exports never contain the key or keyring reference.
+- A key entered before desktop keyring persistence shipped was only held in memory. It cannot be recovered after restart and must be entered once more.
 
 ## Open questions
 None.

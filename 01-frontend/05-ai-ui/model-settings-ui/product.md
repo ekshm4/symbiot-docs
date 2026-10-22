@@ -24,6 +24,7 @@ Onboarding's "Add a model" and D-012 routing need a friendly place.
 2. "Test" runs `health` + `listModels` and shows latency and model count or a plain error.
 3. Each role row shows the assigned model(s) and mode; cloud models show an amber CLOUD tag.
 4. Removing the last model returns AI to unavailable state without errors.
+5. On Linux desktop, the endpoint form identifies whether the key is saved, missing, or the keyring cannot be opened. A saved key survives app restart and never appears in settings exports. Changing its address or API type requires entering the key again.
 
 ## Plain-language layer
 - "Local models run on this machine — nothing leaves it. Cloud models send your question to the provider."
