@@ -23,7 +23,7 @@ Most breaches use weak settings (SSH passwords, no firewall, world-writable file
 - Windows/macOS
 
 ## Behavior
-1. Policies are YAML files with `id, name, description, applies_to (distro/version conditions), checks[]`; each check has `id, title, why (plain), fix (plain), fix_technical, severity, condition` where condition types are: `file_exists`, `file_mode`, `file_contains` (RE2), `sysctl`, `service_state`, `package_installed`, `command_output` (from an allowlist of read-only commands), combined with all/any/not.
+1. Policies are YAML files with `id, name, description, applies_to (distro/version conditions), checks[]`; each check has `id, title, why (plain), fix (plain), fix_technical, severity, condition` where condition types are: `file_exists`, `file_mode`, `file_owner` (owner UID), `file_contains` (RE2), `sysctl`, `service_state`, `package_installed`, `command_output` (from an allowlist of read-only commands), combined with all/any/not.
 2. The built-in Symbiot Linux Baseline has ≥ 30 checks including: SSH root login disabled, SSH password auth disabled, firewall active, automatic security updates on, no world-writable files in `$PATH` dirs, `/tmp` noexec or sticky, core dumps restricted, unattended sudo NOPASSWD entries flagged, kernel ASLR on, ptrace scope ≥ 1.
 3. A policy whose `applies_to` doesn't match the system is skipped with status `not_applicable`.
 4. Each check result emits a `configuration/info` finding with `config.policy.id`, `config.check.id`, `config.check.result`, and remediation; only failures produce alerts (via built-in rule mapping severity).
@@ -39,7 +39,7 @@ Most breaches use weak settings (SSH passwords, no firewall, world-writable file
 Full event/alert fields as defined in the contracts; shown in the App details view.
 
 ## Tools
-The current additive implementation can save only the built-in 35-check partial preview. Saved runs remain non-passing and do not satisfy the full policy run, score, or trend behaviors below.
+The current additive implementation can save only the built-in 40-check partial preview. Saved runs remain non-passing and do not satisfy the full policy run, score, or trend behaviors below.
 
 | Tool | Effect | Reversible | Actors |
 |---|---|---|---|
