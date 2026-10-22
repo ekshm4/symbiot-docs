@@ -22,7 +22,7 @@ Status values: `v2 matches` · **spec needs refresh** · **not in vN yet** · de
 | Plans + confirm | `01-frontend/04-action-confirm-ui/plan-view`<br>`01-frontend/04-action-confirm-ui/confirm-dialogs` | inc-2 | v2 matches |
 | Rules | `01-frontend/08-feature-views/rules-ui` | queue #7 | designed ahead of its increment |
 | Audit log | `01-frontend/04-action-confirm-ui/audit-viewer` | inc-2 | v2 matches |
-| Deep inspection, Privacy policies | `01-frontend/08-feature-views/traffic-inspector-ui`<br>`01-frontend/08-feature-views/privacy-policies-ui`<br>`01-frontend/08-feature-views/deep-inspection-consent` | queue #8 | designed ahead of its increment |
+| Deep inspection, Privacy policies | `01-frontend/08-feature-views/traffic-inspector-ui`<br>`01-frontend/08-feature-views/privacy-policies-ui`<br>`01-frontend/08-feature-views/deep-inspection-consent` | queue #8 | Implemented view separates observed destination evidence from requests on the opt-in Agent loopback proxy; TLS remains CONNECT passthrough. Per-app TLS interception is still proposed, not implemented. |
 | Modules | `01-frontend/08-feature-views/modules-ui` | queue #7 | designed ahead of its increment |
 | Review & label, Training | `01-frontend/08-feature-views/ml-labeling-ui` | queue #12 | designed ahead of its increment |
 | Terminal, Diff & checkpoints | `01-frontend/06-terminal-and-coding-ui/terminal-blocks`<br>`01-frontend/06-terminal-and-coding-ui/diff-and-checkpoints` | queue #4 | designed ahead of its increment |
