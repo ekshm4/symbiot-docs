@@ -33,13 +33,13 @@ Most breaches use weak settings (SSH passwords, no firewall, world-writable file
 
 ## Plain-language layer
 - "Your SSH server allows password logins. Attackers try millions of passwords. Fix: use keys and turn off passwords. [Show how]"
-- Score: "Security setup: 24 of 31 checks passed"
+- Score: "Security setup: 24 of 35 checks passed"
 
 ## Technical layer
 Full event/alert fields as defined in the contracts; shown in the App details view.
 
 ## Tools
-The current additive implementation can save only the built-in 31-check partial preview. Saved runs remain non-passing and do not satisfy the full policy run, score, or trend behaviors below.
+The current additive implementation can save only the built-in 35-check partial preview. Saved runs remain non-passing and do not satisfy the full policy run, score, or trend behaviors below.
 
 | Tool | Effect | Reversible | Actors |
 |---|---|---|---|
