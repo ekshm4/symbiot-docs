@@ -25,6 +25,8 @@ The implementation sequence and current code evidence are tracked in symbiot-gpt
 
 ## Constraints
 
+The current GPT implementation setup guide for a separate Agent PC and direct SSH connection is [Install and connect the GPT Agent](gpt-remote-agent-guide.md).
+
 - Keep the current standalone symbiotd model and direct desktop-to-Agent OpenSSH relay. Do not add a manager tier, hosted CA, public listener, password storage, or automatic SSH trust changes.
 - Preserve local-first defaults and human confirmation for destructive effects. Unknown action outcomes are never retried automatically.
 - P07 diagnostics respect OpenSSH's existing host-key verification. P10 uses a portable, separately entered recovery passphrase that is never persisted. Restoring a clone must not silently duplicate a live Agent identity.
