@@ -100,6 +100,7 @@ symbiot-docs/
 │   ├── decisions-log.md
 │   ├── definition-of-ready.md
 │   ├── glossary.md
+│   ├── gpt-remote-agent-guide.md
 │   ├── plain-language-guide.md
 │   ├── principles.md
 │   ├── reference-map.md

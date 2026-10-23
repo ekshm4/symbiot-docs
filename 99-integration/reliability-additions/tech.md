@@ -81,7 +81,7 @@ Agent tests include `replay_evaluates_correlation_rules_at_the_threshold`, `corr
 - Preview returns before/after values and provenance with writes: false and applies: false; it never calls the config writer or changes active settings. The current config snapshot contains no secret values; secret-like keys are redacted from preview output defensively.
 - Settings exposes effective values/origins, reload, and a JSON diff preview. It never offers an apply action.
 
-Agent tests: preview_is_generation_bound_and_non_mutating and preview_rejects_unknown_and_invalid_changes. App test: loads_effective_config_and_requests_a_generation_bound_preview; App typecheck passes. Broader RPC failure/permission matrix remains in P12.
+Agent tests: preview_is_generation_bound_and_non_mutating and preview_rejects_unknown_and_invalid_changes. App test: loads_effective_config_and_requests_a_generation_bound_preview; App typecheck passes. Preview now rejects values that loading would clamp or truncate and keeps the two loopback aliases consistent; focused unit and Agent-socket tests verify typed refusal, unchanged effective configuration, and no audit mutation. Broader RPC failure/permission matrix remains in P12.
 ## P07 implementation contract
 - The desktop transport continues to use the fixed OpenSSH relay with StrictHostKeyChecking=yes and does not change known_hosts or accept changed keys.
 - On a successful SSH connection, the App receives endpoint address, Agent identity, and a verification state that strict OpenSSH host-key checking completed. It does not expose a key fingerprint. Local sockets report host-key verification as not applicable.
