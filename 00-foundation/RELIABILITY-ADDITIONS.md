@@ -25,6 +25,10 @@ The implementation sequence and current code evidence are tracked in symbiot-gpt
 
 The 50th partial Config Check check reads bounded effective APT configuration and recognizes Debian or Ubuntu unattended-upgrades security origins. Missing or ambiguous origins stay unknown; it does not verify an active repository or successful upgrade, and the preview remains non-passing.
 
+## Agent-only source branch
+
+The `gpt/standalone-agent` orphan branch contains a copy of the Agent source, eBPF crates, package scripts, Agent fixtures, and its install/SSH guide. The desktop code stays on `gpt/frontend-replacement`, where the Agent also remains. A fresh eBPF-enabled package built from the isolated branch passed package structure, maintainer-script lifecycle, refusal/admission/lost-reply fixtures, and direct OpenSSH relay plus PTY acceptance against the GPT desktop. This verifies the copied package path, not an installed-service upgrade on another PC. Keep the branch in sync when Agent code changes.
+
 ## Constraints
 
 The current GPT implementation setup guide for a separate Agent PC and direct SSH connection is [Install and connect the GPT Agent](gpt-remote-agent-guide.md).
